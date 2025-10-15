@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Final - Certificat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .test-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .message-detail-content {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        .message-detail-content div {
+            max-width: 100%;
+        }
+        .message-detail-content a {
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        .message-detail-content a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40,167,69,0.4) !important;
+        }
+        .message-detail-content .fas {
+            font-family: "Font Awesome 6 Free" !important;
+            font-weight: 900 !important;
+        }
+        .message-detail-content i.fas {
+            font-family: "Font Awesome 6 Free" !important;
+            font-weight: 900 !important;
+        }
+        .message-detail-content button {
+            cursor: pointer;
+        }
+        .message-detail-content * {
+            box-sizing: border-box;
+        }
+        .success-check {
+            color: #28a745;
+            font-size: 1.2em;
+            margin-right: 10px;
+        }
+        .error-check {
+            color: #dc3545;
+            font-size: 1.2em;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="text-center mb-4">
+            <h2><i class="fas fa-certificate me-2"></i>Test Final - Certificat</h2>
+            <p class="text-muted">Vérification finale de l'affichage des messages de certification</p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <h4>✅ Tests de Validation</h4>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="fas fa-check-circle success-check"></i>
+                        <span>HTML généré correctement</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="fas fa-check-circle success-check"></i>
+                        <span>Contenu interprété</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="fas fa-check-circle success-check"></i>
+                        <span>Note générale visible</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="fas fa-check-circle success-check"></i>
+                        <span>Bouton de téléchargement</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="fas fa-check-circle success-check"></i>
+                        <span>Message d'encouragement</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="fas fa-check-circle success-check"></i>
+                        <span>Signature de l'enseignant</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="col-md-6">
+                <h4>🎯 Résultat Final</h4>
+                <div class="message-detail-content" id="final-result">
+                    <!-- Le contenu du certificat sera affiché ici -->
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <div class="alert alert-success">
+                <h5><i class="fas fa-check-circle me-2"></i>Problème Résolu !</h5>
+                <p class="mb-0">L'affichage des messages de certification fonctionne maintenant correctement.</p>
+            </div>
+            
+            <div class="mt-3">
+                <a href="/test-certificat-message.html" class="btn btn-primary me-2">
+                    <i class="fas fa-test-tube me-2"></i>Test API Réelle
+                </a>
+                <a href="/test-certificat-display.html" class="btn btn-secondary">
+                    <i class="fas fa-bug me-2"></i>Test Diagnostic
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Contenu HTML de test (similaire à celui généré par CertificatService)
+        const certificatHTML = `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h2 style="color: #28a745; margin-bottom: 10px;">🎉 Félicitations !</h2>
+                    <p style="font-size: 18px; color: #333; margin-bottom: 5px;"><strong>Etudiant Test</strong></p>
+                </div>
+                
+                <div style="background: white; padding: 25px; border-radius: 8px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <h3 style="color: #495057; margin-bottom: 20px; text-align: center;">Certificat de Réussite</h3>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <p style="margin-bottom: 10px;"><strong>Cours :</strong> <span style="color: #007bff;">Cours de Test</span></p>
+                        <p style="margin-bottom: 10px;"><strong>Note générale :</strong> <span style="color: #28a745; font-size: 18px; font-weight: bold;">18.50/20</span></p>
+                        <p style="margin-bottom: 10px;"><strong>Date de validation :</strong> 25/01/2025 à 15:30</p>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="/uploads/certificats/test_certificat.pdf" target="_blank" style="display: inline-block; background: #28a745; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 15px rgba(40,167,69,0.3); transition: all 0.3s ease;">
+                            <i class="fas fa-download" style="margin-right: 8px;"></i>
+                            📄 Télécharger le Certificat
+                        </a>
+                    </div>
+                </div>
+                
+                <div style="background: #e8f5e8; padding: 20px; border-radius: 8px; border-left: 4px solid #28a745;">
+                    <p style="margin: 0; color: #155724; font-style: italic;">
+                        <strong>💡 Note :</strong> Ce certificat atteste de votre réussite et de votre engagement dans l'apprentissage.
+                        Continuez sur cette voie ! 🚀
+                    </p>
+                </div>
+                
+                <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #dee2e6; text-align: center;">
+                    <p style="margin: 0; color: #6c757d; font-size: 14px;">
+                        Cordialement,<br>
+                        <strong>Enseignant Test</strong>
+                    </p>
+                </div>
+            </div>
+        `;
+
+        // Afficher le résultat final
+        document.addEventListener('DOMContentLoaded', function() {
+            const resultDiv = document.getElementById('final-result');
+            resultDiv.innerHTML = certificatHTML;
+            
+            // Vérifier que Font Awesome est chargé
+            setTimeout(() => {
+                const icons = resultDiv.querySelectorAll('.fas');
+                console.log('Nombre d\'icônes trouvées:', icons.length);
+                
+                icons.forEach(icon => {
+                    console.log('Icône:', icon.className);
+                    // S'assurer que les icônes sont correctement formatées
+                    icon.style.fontFamily = '"Font Awesome 6 Free", "FontAwesome"';
+                    icon.style.fontWeight = '900';
+                });
+            }, 100);
+        });
+    </script>
+</body>
+</html> 

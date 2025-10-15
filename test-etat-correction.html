@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test État Correction</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .debug-info { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 3px; }
+        .success { color: green; }
+        .error { color: red; }
+        .warning { color: orange; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test État Correction - Évaluation Finale</h1>
+    
+    <div class="test-section">
+        <h2>📋 Instructions de Test</h2>
+        <ol>
+            <li><strong>Étape 1 :</strong> Connectez-vous en tant qu'étudiant et soumettez une évaluation finale</li>
+            <li><strong>Étape 2 :</strong> Vérifiez que l'état est "En attente" (badge jaune)</li>
+            <li><strong>Étape 3 :</strong> Connectez-vous en tant qu'enseignant et corrigez l'évaluation</li>
+            <li><strong>Étape 4 :</strong> Vérifiez que l'état change à "Corrigé" (badge vert)</li>
+            <li><strong>Étape 5 :</strong> Connectez-vous en tant qu'étudiant et vérifiez l'affichage</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h2>🔍 Points de Vérification</h2>
+        <div class="debug-info">
+            <h3>Dans le tableau des étudiants (enseignant) :</h3>
+            <ul>
+                <li>✅ <span class="success">Non soumis</span> (badge gris) - Étudiant sans soumission</li>
+                <li>🟡 <span class="warning">En attente</span> (badge jaune) - Soumission faite, pas encore corrigée</li>
+                <li>🟢 <span class="success">Corrigé</span> (badge vert) - Évaluation corrigée avec note</li>
+                <li>🔴 <span class="error">À revoir</span> (badge rouge) - Évaluation à refaire</li>
+            </ul>
+        </div>
+        
+        <div class="debug-info">
+            <h3>Sur la page d'évaluation finale (étudiant) :</h3>
+            <ul>
+                <li>✅ <span class="warning">En attente de correction</span> - Après soumission</li>
+                <li>✅ <span class="success">Évaluation corrigée</span> - Après correction par l'enseignant</li>
+                <li>✅ <span class="success">Note affichée</span> - Ex: "15/20"</li>
+                <li>✅ <span class="success">Commentaire affiché</span> - Si fourni par l'enseignant</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>🚨 Problèmes Possibles</h2>
+        <div class="debug-info">
+            <h3>Si l'état ne se met pas à jour :</h3>
+            <ul>
+                <li>🔍 Vérifiez les logs de l'application (console)</li>
+                <li>🔄 Rechargez la page après correction</li>
+                <li>🗄️ Vérifiez la base de données directement</li>
+                <li>🧹 Videz le cache du navigateur</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>📊 Requêtes SQL de Vérification</h2>
+        <div class="debug-info">
+            <h3>Pour vérifier les soumissions :</h3>
+            <pre>
+-- Voir toutes les soumissions d'un cours
+SELECT 
+    e.nom, e.prenom, 
+    se.etatCorrection, se.note, se.commentaire,
+    se.dateSoumission, se.dateCorrection
+FROM soumission_evaluation se 
+JOIN etudiant e ON se.etudiant_id = e.id 
+JOIN evaluation_finale ef ON se.evaluation_finale_id = ef.id
+WHERE ef.cours_id = [ID_COURS];
+
+-- Voir l'état global de l'évaluation finale
+SELECT etat FROM evaluation_finale WHERE cours_id = [ID_COURS];
+            </pre>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>✅ Critères de Succès</h2>
+        <ul>
+            <li>✅ Un étudiant soumet → Seul cet étudiant montre "En attente"</li>
+            <li>✅ Enseignant corrige → L'étudiant montre "Corrigé"</li>
+            <li>✅ Les autres étudiants ne sont pas affectés</li>
+            <li>✅ L'état global de l'évaluation finale reste "NON_SOUMIS"</li>
+            <li>✅ L'étudiant voit sa note et commentaire après correction</li>
+        </ul>
+    </div>
+
+    <script>
+        console.log('=== TEST ÉTAT CORRECTION ===');
+        console.log('Page de test chargée');
+        console.log('Vérifiez les logs de l\'application pour le debug');
+    </script>
+</body>
+</html> 

@@ -1,0 +1,1 @@
+ALTER TABLE cours DROP COLUMN thematique; 

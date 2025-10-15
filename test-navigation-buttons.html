@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Boutons de Navigation Améliorés</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="src/main/resources/static/css/course-player.css">
+    <style>
+        body {
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .demo-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .demo-title {
+            text-align: center;
+            color: #146c43;
+            margin-bottom: 40px;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .demo-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            background: #f8f9fa;
+        }
+        
+        .demo-section h3 {
+            color: #146c43;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .demo-description {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .button-demo {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .status-indicator {
+            text-align: center;
+            padding: 10px;
+            background: #e8f5e8;
+            border-radius: 8px;
+            color: #146c43;
+            font-weight: 500;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-list i {
+            color: #20c997;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1 class="demo-title">
+            <i class="fas fa-arrow-left me-2"></i>
+            Boutons de Navigation Améliorés
+            <i class="fas fa-arrow-right me-2"></i>
+        </h1>
+        
+        <div class="demo-section">
+            <h3><i class="fas fa-play-circle me-2"></i>Démonstration Interactive</h3>
+            <p class="demo-description">
+                Testez les nouveaux boutons de navigation avec des effets visuels modernes, 
+                des animations fluides et une expérience utilisateur améliorée.
+            </p>
+            
+            <div class="button-demo">
+                <button class="nav-btn prev-btn">
+                    <i class="fas fa-chevron-left"></i>
+                    <span>Module Précédent</span>
+                </button>
+                
+                <div class="module-progress">
+                    <span class="current-module">2</span>
+                    <span class="separator">/</span>
+                    <span class="total-modules">4</span>
+                    <span class="modules-text">modules</span>
+                </div>
+                
+                <button class="nav-btn next-btn">
+                    <span>Module Suivant</span>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            
+            <div class="status-indicator">
+                <i class="fas fa-info-circle me-2"></i>
+                Cliquez sur les boutons pour voir les effets d'animation
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h3><i class="fas fa-star me-2"></i>Nouvelles Fonctionnalités</h3>
+            <ul class="feature-list">
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Gradients modernes :</strong> Dégradés de couleurs pour un look professionnel
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Animations fluides :</strong> Effets de survol et transitions douces
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Effet de brillance :</strong> Animation de brillance au survol
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Effet de ripple :</strong> Animation de propagation au clic
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Pulsation lumineuse :</strong> Effet de pulsation pour les boutons actifs
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Animations d'icônes :</strong> Mouvement des icônes au survol
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Indicateur de progression :</strong> Design amélioré avec effet shimmer
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Accessibilité :</strong> Focus visible et états désactivés clairs
+                </li>
+                <li>
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Responsive :</strong> Adaptation parfaite sur mobile et tablette
+                </li>
+            </ul>
+        </div>
+        
+        <div class="demo-section">
+            <h3><i class="fas fa-mobile-alt me-2"></i>États des Boutons</h3>
+            <p class="demo-description">
+                Testez différents états des boutons pour voir comment ils s'adaptent.
+            </p>
+            
+            <div class="button-demo">
+                <button class="nav-btn prev-btn" disabled>
+                    <i class="fas fa-chevron-left"></i>
+                    <span>Désactivé</span>
+                </button>
+                
+                <button class="nav-btn next-btn loading">
+                    <i class="fas fa-spinner"></i>
+                    <span>Chargement</span>
+                </button>
+                
+                <button class="nav-btn next-btn">
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Actif</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h3><i class="fas fa-code me-2"></i>Améliorations Techniques</h3>
+            <ul class="feature-list">
+                <li>
+                    <i class="fas fa-palette"></i>
+                    <strong>Variables CSS :</strong> Système de couleurs cohérent avec des variables
+                </li>
+                <li>
+                    <i class="fas fa-magic"></i>
+                    <strong>Transitions CSS :</strong> Animations fluides avec cubic-bezier
+                </li>
+                <li>
+                    <i class="fas fa-layer-group"></i>
+                    <strong>Effets visuels :</strong> Ombres, gradients et effets de profondeur
+                </li>
+                <li>
+                    <i class="fas fa-eye"></i>
+                    <strong>Backdrop filter :</strong> Effet de flou pour la section de navigation
+                </li>
+                <li>
+                    <i class="fas fa-mobile"></i>
+                    <strong>Media queries :</strong> Design responsive pour tous les écrans
+                </li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        // Simulation des interactions
+        document.querySelectorAll('.nav-btn:not(:disabled)').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Ajouter un effet de feedback
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+                
+                // Afficher un message
+                const status = document.querySelector('.status-indicator');
+                const text = this.querySelector('span').textContent;
+                status.innerHTML = `<i class="fas fa-check-circle me-2"></i>Bouton "${text}" cliqué !`;
+                status.style.background = '#d4edda';
+                status.style.color = '#155724';
+                
+                setTimeout(() => {
+                    status.innerHTML = '<i class="fas fa-info-circle me-2"></i>Cliquez sur les boutons pour voir les effets d\'animation';
+                    status.style.background = '#e8f5e8';
+                    status.style.color = '#146c43';
+                }, 2000);
+            });
+        });
+        
+        // Animation d'entrée pour les éléments
+        document.addEventListener('DOMContentLoaded', function() {
+            const elements = document.querySelectorAll('.demo-section');
+            elements.forEach((el, index) => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    el.style.transition = 'all 0.6s ease-out';
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${session.titre}">Salle de visioconférence</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #18191c;
+            color: #ffffff;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .meeting-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: #18191c;
+        }
+
+        .header {
+            background-color: #252423;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #323130;
+            color: #ffffff;
+        }
+
+        .header h3 {
+            margin: 0;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-controls button {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 6px 12px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-controls button:hover {
+            background: #323130;
+        }
+
+        .header-controls button i {
+            font-size: 1rem;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #18191c;
+            padding: 0;
+        }
+
+        .video-main-area {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #18191c;
+            padding: 0;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px;
+            width: 100%;
+            height: 100%;
+            background: none;
+            padding: 16px;
+            max-width: 1600px;
+            margin: 0 auto;
+            align-items: center;
+            justify-items: center;
+            overflow-y: auto;
+        }
+
+        /* Layout spécifique pour 1 participant */
+        .video-grid.single-participant {
+            grid-template-columns: 1fr;
+            max-width: 800px;
+        }
+
+        /* Layout pour 2 participants */
+        .video-grid.two-participants {
+            grid-template-columns: repeat(2, 1fr);
+            max-width: 1200px;
+        }
+
+        /* Layout pour 3-4 participants */
+        .video-grid.few-participants {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        /* Layout pour 5+ participants */
+        .video-grid.many-participants {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .video-item {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 16px 0 rgba(0,0,0,0.2);
+            border: 1px solid #323130;
+            transition: all 0.2s ease;
+        }
+
+        .video-item:hover {
+            border-color: #0078d4;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px 0 rgba(0,0,0,0.3);
+        }
+
+        .video-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #e3e5e8;
+            border-radius: 6px;
+        }
+
+        .video-item .avatar-placeholder {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #e3e5e8;
+            border-radius: 12px;
+            z-index: 5;
+        }
+
+        .avatar-placeholder .initials {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7289da, #5865f2);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .participant-name {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            background: rgba(79, 84, 92, 0.9);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .controls-bar {
+            background: none;
+            padding: 25px 0 0 0;
+            display: flex;
+            justify-content: center;
+            gap: 28px;
+            border: none;
+            box-shadow: none;
+            margin-top: 15px;
+        }
+
+        .control-btn {
+            background: #23272a;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+        }
+        .control-btn:hover {
+            background: #40444b;
+            transform: scale(1.08);
+        }
+        .leave-btn {
+            background: #f04747;
+        }
+        .leave-btn:hover {
+            background: #d83c3e;
+        }
+
+        .right-side-panel {
+            width: 320px;
+            background-color: #252423;
+            border-left: 1px solid #323130;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+
+        .panel-header {
+            padding: 12px 16px;
+            font-weight: 600;
+            border-bottom: 1px solid #323130;
+            font-size: 1rem;
+            color: #ffffff;
+            background-color: #252423;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-content {
+            flex-grow: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background-color: #252423;
+        }
+
+        .chat-message {
+            background-color: transparent;
+            padding: 8px 0;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #323130;
+        }
+
+        .chat-message strong {
+            color: #0078d4;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .chat-input-area {
+            padding: 12px 16px;
+            border-top: 1px solid #323130;
+            display: flex;
+            gap: 8px;
+            background-color: #252423;
+        }
+
+        .chat-input-area input {
+            flex-grow: 1;
+            background-color: #323130;
+            border: 1px solid #3b3a39;
+            border-radius: 2px;
+            padding: 8px 12px;
+            color: #ffffff;
+            font-size: 0.9em;
+        }
+
+        .chat-input-area input:focus {
+            outline: none;
+            border-color: #0078d4;
+            box-shadow: none;
+        }
+
+        .chat-input-area button {
+            background: transparent;
+            color: #0078d4;
+            border: none;
+            border-radius: 2px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1em;
+            cursor: pointer;
+        }
+
+        .chat-input-area button:hover {
+            background: #323130;
+            transform: none;
+        }
+
+        #participants-grid {
+            display: grid;
+            gap: 1rem;
+            padding: 1rem;
+            width: 100%;
+            height: 100%;
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .participant-video {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .participant-video video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .participant-info {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+        
+        .participant-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1;
+        }
+        
+        .video-status,
+        .audio-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-bottom: 5px;
+        }
+        
+        .video-status {
+            background-color: #4CAF50;
+        }
+        
+        .audio-status {
+            background-color: #4CAF50;
+        }
+
+        .participant-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+        .participant-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            background-color: #2c2c2c;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+        .participant-item:hover {
+            background-color: #3c3c3c;
+        }
+        .participant-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #0078d4;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        .participant-details {
+            flex-grow: 1;
+            min-width: 0;
+        }
+        .participant-name-display {
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .participant-status-icons {
+            display: flex;
+            gap: 12px;
+        }
+        .participant-status-icons i {
+            font-size: 1.1em;
+        }
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            padding: 16px;
+        }
+        .video-item {
+            position: relative;
+            aspect-ratio: 16/9;
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .video-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .participant-name {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 8px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            color: white;
+            font-weight: 500;
+        }
+
+        /* Indicateurs de statut */
+        .status-indicators {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            gap: 6px;
+            z-index: 15;
+        }
+
+        .status-indicator {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+            color: white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        .status-mic {
+            background: rgba(76, 175, 80, 0.9);
+        }
+
+        .status-mic.muted {
+            background: rgba(244, 67, 54, 0.9);
+        }
+
+        .status-video {
+            background: rgba(76, 175, 80, 0.9);
+        }
+
+        .status-video.off {
+            background: rgba(158, 158, 158, 0.9);
+        }
+
+        /* Amélioration pour les vidéos en mode compact */
+        .video-grid.many-participants .participant-name {
+            font-size: 0.8em;
+            padding: 6px 12px;
+            bottom: 8px;
+            left: 8px;
+        }
+
+        .video-grid.many-participants .status-indicators {
+            top: 6px;
+            right: 6px;
+            gap: 4px;
+        }
+
+        .video-grid.many-participants .status-indicator {
+            width: 20px;
+            height: 20px;
+            font-size: 0.6em;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="meeting-container">
+        <div class="header">
+            <h3 th:text="${session.titre}">Nom de la session</h3>
+            <div class="header-controls">
+                <button title="Chat" onclick="toggleSidePanel('chat')"><i class="fas fa-comment"></i> Chat</button>
+                <button title="Participants" onclick="toggleSidePanel('participants')"><i class="fas fa-users"></i> People</button>
+                <button title="Raise Hand"><i class="fas fa-hand-paper"></i> Raise</button>
+                <button title="Reactions"><i class="fas fa-smile"></i> React</button>
+                <button title="View"><i class="fas fa-th-large"></i> View</button>
+                <button title="Apps"><i class="fas fa-th"></i> Apps</button>
+                <button title="More actions"><i class="fas fa-ellipsis-h"></i> More</button>
+                <button title="Toggle Camera" id="headerToggleVideo"><i class="fas fa-video"></i> Camera</button>
+                <button title="Toggle Microphone" id="headerToggleMic"><i class="fas fa-microphone"></i> Mic</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="video-main-area">
+                <div id="videoGrid" class="video-grid"></div>
+                <input type="hidden" id="userRole" th:value="${userRole}" />
+            </div>
+            
+            <!-- Right Side Panel for Participants/Chat -->
+            <div class="right-side-panel" id="rightSidePanel">
+                <div class="panel-header" id="sidePanelHeader">
+                    <span id="panelTitle">Chat</span>
+                    <button class="close-panel-btn" id="closePanelBtn"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="panel-content" id="sidePanelContent">
+                    <div id="chatContent">
+                    <!-- Chat messages will be dynamically loaded here -->
+                        <div class="chat-message system-message">
+                        <strong>System:</strong> Bienvenue dans la session de visioconférence.
+                    </div>
+                </div>
+                    <div id="participantsContent" style="display: none;">
+                        <ul id="participantList" class="participant-list">
+                            <!-- Participants will be dynamically loaded here -->
+                        </ul>
+                    </div>
+                </div>
+                <div class="chat-input-area" id="chatInputArea">
+                    <input type="text" id="chatInput" placeholder="Envoyer un message...">
+                    <button id="sendChat"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls-bar">
+            <button class="control-btn" id="toggleMic" title="Activer/Désactiver le micro">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <button class="control-btn" id="toggleVideo" title="Activer/Désactiver la caméra">
+                <i class="fas fa-video"></i>
+            </button>
+            <button class="control-btn" id="shareScreenBtn" title="Partager l'écran">
+                <i class="fas fa-desktop"></i>
+            </button>
+            <button class="control-btn leave-btn" id="leaveCall" title="Quitter l'appel">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.0/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script th:inline="javascript">
+        const sessionId = /*[[${sessionId}]]*/ '';
+        const userId = /*[[${session.user.id}]]*/ '';
+        const userName = /*[[${session.user.nom + ' ' + session.user.prenom}]]*/ '';
+        const userRole = /*[[${userRole}]]*/ '';
+        const isTeacher = /*[[${session.user instanceof T(ma.bankatiii.emsimylearning.model.Enseignant)}]]*/ false;
+        
+        // Configuration ICE pour WebRTC
+        const peerConnectionConfig = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+        };
+
+        let localStream = null;
+        let peerConnections = {};
+        const videoGrid = document.getElementById('videoGrid');
+        const myVideo = document.createElement('video');
+        myVideo.muted = true;
+
+        const toggleMic = document.getElementById('toggleMic');
+        const toggleVideo = document.getElementById('toggleVideo');
+        const shareScreenBtn = document.getElementById('shareScreenBtn');
+        const leaveCall = document.getElementById('leaveCall');
+
+        // Header controls
+        const headerToggleMic = document.getElementById('headerToggleMic');
+        const headerToggleVideo = document.getElementById('headerToggleVideo');
+
+        // Right side panel elements
+        const rightSidePanel = document.getElementById('rightSidePanel');
+        const sidePanelHeader = document.getElementById('sidePanelHeader');
+        const panelTitle = document.getElementById('panelTitle');
+        const closePanelBtn = document.getElementById('closePanelBtn');
+        const sidePanelContent = document.getElementById('sidePanelContent');
+        const chatContent = document.getElementById('chatContent');
+        const participantsContent = document.getElementById('participantsContent');
+        const participantList = document.getElementById('participantList');
+        const chatInputArea = document.getElementById('chatInputArea');
+        const chatInput = document.getElementById('chatInput');
+        const sendChatBtn = document.getElementById('sendChat');
+
+        let stompClient = null;
+        let currentSidePanel = null; // 'chat' or 'participants' or null
+        let participants = {}; // To store participant details (including local user)
+        let screenSharingStream = null;
+
+        // Add local user to participants map
+        participants[userId] = { id: userId, name: userName, stream: null, mic: true, video: true };
+
+        function connectWebSocket() {
+            console.log('=== DEBUG: connectWebSocket ===');
+            
+            // Prevent multiple connections
+            if (stompClient && stompClient.connected) {
+                console.log('WebSocket already connected, skipping...');
+                return;
+            }
+            
+            console.log('Creating new WebSocket connection...');
+            
+            try {
+            const socket = new SockJS('/ws');
+                console.log('SockJS socket created');
+                
+            stompClient = Stomp.over(socket);
+                console.log('STOMP client created');
+
+                // Disable STOMP debug logging to reduce noise
+                stompClient.debug = null;
+
+                console.log('Attempting to connect to WebSocket...');
+                
+                // Add connection timeout
+                const connectionTimeout = setTimeout(() => {
+                    console.error('❌ WebSocket connection timeout after 10 seconds');
+                    if (stompClient) {
+                        stompClient.disconnect();
+                        stompClient = null;
+                    }
+                }, 10000);
+
+                stompClient.connect(
+                    {}, // Headers
+                    function(frame) { // Success callback
+                        clearTimeout(connectionTimeout);
+                        console.log('✅ WebSocket connected successfully!');
+                console.log('Connection frame:', frame);
+
+                // Subscribe to personal channel for signaling
+                const signalingTopic = `/user/${userId}/topic/video-session/${sessionId}`;
+                console.log('Subscribing to signaling topic:', signalingTopic);
+                        stompClient.subscribe(signalingTopic, function(message) {
+                            console.log('=== DEBUG: Received signaling message ===');
+                            console.log('Message body:', message.body);
+                            console.log('Message headers:', message.headers);
+                    const signal = JSON.parse(message.body);
+                    handleSignal(signal);
+                });
+
+                // Subscribe to participants list
+                const participantsTopic = `/topic/video-session/participants/${sessionId}`;
+                console.log('Subscribing to participants topic:', participantsTopic);
+                        stompClient.subscribe(participantsTopic, function(message) {
+                            console.log('=== DEBUG: Received participants list ===');
+                            console.log('Message body:', message.body);
+                            console.log('Message headers:', message.headers);
+                    const participantsList = JSON.parse(message.body);
+                    handleParticipantsList(participantsList);
+                });
+
+                        // Debug: Subscribe to all user topics to see what's being received
+                        const debugTopic = `/user/topic/#`;
+                        console.log('Subscribing to debug topic:', debugTopic);
+                        stompClient.subscribe(debugTopic, function(message) {
+                            console.log('=== DEBUG: Received message on debug topic ===');
+                            console.log('Destination:', message.headers.destination);
+                            console.log('Message body:', message.body);
+                            console.log('Message headers:', message.headers);
+                });
+
+                // Join session
+                const joinMessage = {
+                    sessionId: sessionId,
+                    userId: userId,
+                    userName: userName,
+                    role: userRole,
+                    micActive: true,
+                    videoActive: true
+                };
+                console.log('Sending join message:', JSON.stringify(joinMessage, null, 2));
+                stompClient.send("/app/video-session/join", {}, JSON.stringify(joinMessage));
+                        
+                        // Request current participants list after a delay
+                        setTimeout(() => {
+                            console.log('Requesting current participants list...');
+                            stompClient.send("/app/video-session/request-participants", {}, JSON.stringify({
+                                sessionId: sessionId,
+                                userId: userId
+                            }));
+                        }, 500);
+                        
+                        // Update video grid to show local stream
+                        setTimeout(() => {
+                            updateVideoGrid();
+                        }, 100);
+                    },
+                    function(error) { // Error callback
+                        clearTimeout(connectionTimeout);
+                        console.error('❌ WebSocket connection error:', error);
+                        console.error('Error details:', JSON.stringify(error, null, 2));
+                        // Reset stompClient on error
+                        stompClient = null;
+                    }
+                );
+                
+                console.log('STOMP connect() called');
+                
+            } catch (error) {
+                console.error('❌ Error creating WebSocket connection:', error);
+                stompClient = null;
+            }
+        }
+
+        function updateParticipantsUI() {
+            console.log('=== DEBUG: updateParticipantsUI ===');
+            const participantsList = document.getElementById('participantsList');
+            if (!participantsList) {
+                console.error('Participants list element not found!');
+                return;
+            }
+            console.log('Current participants to display:', JSON.stringify(participants, null, 2));
+
+            // Clear existing list
+            participantsList.innerHTML = '';
+            console.log('Cleared participants list');
+
+            // Add each participant to the list
+            Object.values(participants).forEach(participant => {
+                console.log('Creating UI for participant:', participant.id);
+                const participantItem = document.createElement('li');
+                participantItem.className = 'participant-item';
+                participantItem.id = `participant-${participant.id}`;
+
+                const avatar = document.createElement('div');
+                avatar.className = 'participant-avatar';
+                avatar.textContent = participant.name.charAt(0).toUpperCase();
+
+                const details = document.createElement('div');
+                details.className = 'participant-details';
+
+                const nameDisplay = document.createElement('div');
+                nameDisplay.className = 'participant-name-display';
+                nameDisplay.textContent = participant.name + (participant.id === userId ? ' (Vous)' : '');
+
+                const statusIcons = document.createElement('div');
+                statusIcons.className = 'participant-status-icons';
+
+                // Add mic status icon
+                const micIcon = document.createElement('i');
+                micIcon.className = `fas fa-microphone${participant.mic ? '' : '-slash'}`;
+                micIcon.style.color = participant.mic ? '#4CAF50' : '#f44336';
+
+                // Add video status icon
+                const videoIcon = document.createElement('i');
+                videoIcon.className = `fas fa-video${participant.video ? '' : '-slash'}`;
+                videoIcon.style.color = participant.video ? '#4CAF50' : '#f44336';
+
+                statusIcons.appendChild(micIcon);
+                statusIcons.appendChild(videoIcon);
+
+                details.appendChild(nameDisplay);
+                details.appendChild(statusIcons);
+
+                participantItem.appendChild(avatar);
+                participantItem.appendChild(details);
+                participantsList.appendChild(participantItem);
+                console.log('Added participant to UI:', participant.id);
+            });
+
+            // Update video grid
+            updateVideoGrid();
+        }
+
+        function updateVideoGrid() {
+            console.log('=== DEBUG: updateVideoGrid ===');
+            const videoGrid = document.getElementById('videoGrid');
+            if (!videoGrid) {
+                console.error('Video grid element not found!');
+                return;
+            }
+
+            // Ensure local participant is always present
+            if (!participants[userId]) {
+                participants[userId] = { 
+                    id: userId, 
+                    name: userName, 
+                    stream: localStream, 
+                    mic: true, 
+                    video: true 
+                };
+                console.log('Local participant created:', userId);
+            }
+
+            // Ensure local stream is always available
+            if (localStream && participants[userId]) {
+                participants[userId].stream = localStream;
+                console.log('Local stream ensured for participant:', userId);
+            }
+
+            console.log('Current participants:', JSON.stringify(participants, null, 2));
+
+            // Keep track of existing video elements
+            const existingVideos = new Set();
+            videoGrid.querySelectorAll('.video-item').forEach(item => {
+                existingVideos.add(item.id);
+            });
+            console.log('Existing video elements:', Array.from(existingVideos));
+
+            // Add or update video elements for each participant
+            Object.values(participants).forEach(participant => {
+                console.log('Processing video for participant:', participant.id);
+                const videoId = `video-${participant.id}`;
+                existingVideos.delete(videoId);
+
+                let videoContainer = document.getElementById(videoId);
+                if (!videoContainer) {
+                    console.log('Creating new video container for participant:', participant.id);
+                    videoContainer = document.createElement('div');
+                    videoContainer.id = videoId;
+                    videoContainer.className = 'video-item';
+
+                    const videoElement = document.createElement('video');
+                    videoElement.autoplay = true;
+                    videoElement.playsinline = true;
+                    videoElement.id = `video-element-${participant.id}`;
+                    videoElement.muted = participant.id === userId; // Mute local video
+
+                    const nameDisplay = document.createElement('div');
+                    nameDisplay.className = 'participant-name';
+                    nameDisplay.textContent = participant.name + (participant.id === userId ? ' (Vous)' : '');
+
+                    // Create status indicators
+                    const statusIndicators = document.createElement('div');
+                    statusIndicators.className = 'status-indicators';
+
+                    const micIndicator = document.createElement('div');
+                    micIndicator.className = `status-indicator status-mic ${participant.mic ? '' : 'muted'}`;
+                    micIndicator.innerHTML = participant.mic ? '<i class="fas fa-microphone"></i>' : '<i class="fas fa-microphone-slash"></i>';
+
+                    const videoIndicator = document.createElement('div');
+                    videoIndicator.className = `status-indicator status-video ${participant.video ? '' : 'off'}`;
+                    videoIndicator.innerHTML = participant.video ? '<i class="fas fa-video"></i>' : '<i class="fas fa-video-slash"></i>';
+
+                    statusIndicators.appendChild(micIndicator);
+                    statusIndicators.appendChild(videoIndicator);
+
+                    videoContainer.appendChild(videoElement);
+                    videoContainer.appendChild(nameDisplay);
+                    videoContainer.appendChild(statusIndicators);
+                    videoGrid.appendChild(videoContainer);
+                }
+
+                // Update video stream if available
+                const videoElement = document.getElementById(`video-element-${participant.id}`);
+                if (videoElement) {
+                    if (participant.stream) {
+                        console.log('Updating video stream for participant:', participant.id);
+                        videoElement.srcObject = participant.stream;
+                        
+                        // Ensure video plays
+                        videoElement.play().catch(error => {
+                            console.warn('Auto-play failed for participant:', participant.id, error);
+                        });
+                    } else {
+                        console.log('No stream available for participant:', participant.id);
+                        // Clear any existing stream
+                        videoElement.srcObject = null;
+                    }
+                } else {
+                    console.error('Video element not found for participant:', participant.id);
+                }
+
+                // Update visibility based on video state
+                videoContainer.style.display = participant.video ? 'block' : 'none';
+                console.log('Video visibility for participant:', participant.id, 'is', participant.video ? 'visible' : 'hidden');
+
+                // Update status indicators
+                const micIndicator = videoContainer.querySelector('.status-mic');
+                const videoIndicator = videoContainer.querySelector('.status-video');
+                
+                if (micIndicator) {
+                    micIndicator.className = `status-indicator status-mic ${participant.mic ? '' : 'muted'}`;
+                    micIndicator.innerHTML = participant.mic ? '<i class="fas fa-microphone"></i>' : '<i class="fas fa-microphone-slash"></i>';
+                }
+                
+                if (videoIndicator) {
+                    videoIndicator.className = `status-indicator status-video ${participant.video ? '' : 'off'}`;
+                    videoIndicator.innerHTML = participant.video ? '<i class="fas fa-video"></i>' : '<i class="fas fa-video-slash"></i>';
+                }
+            });
+
+            // Remove video elements for participants that are no longer present
+            existingVideos.forEach(videoId => {
+                console.log('Removing video element:', videoId);
+                const element = document.getElementById(videoId);
+                if (element) {
+                    element.remove();
+                }
+            });
+
+            // Apply layout classes based on number of participants (Microsoft Teams style)
+            applyLayoutClass();
+        }
+
+        function applyLayoutClass() {
+            const videoGrid = document.getElementById('videoGrid');
+            if (!videoGrid) return;
+
+            const participantCount = Object.keys(participants).length;
+            console.log('Applying layout class for', participantCount, 'participants');
+
+            // Remove all layout classes
+            videoGrid.classList.remove('single-participant', 'two-participants', 'few-participants', 'many-participants');
+
+            // Apply appropriate class based on participant count
+            if (participantCount === 1) {
+                videoGrid.classList.add('single-participant');
+            } else if (participantCount === 2) {
+                videoGrid.classList.add('two-participants');
+            } else if (participantCount <= 4) {
+                videoGrid.classList.add('few-participants');
+            } else {
+                videoGrid.classList.add('many-participants');
+            }
+        }
+
+        function handleParticipantsList(participantsList) {
+            console.log('=== DEBUG: handleParticipantsList ===');
+            console.log('Received participants list:', JSON.stringify(participantsList, null, 2));
+            console.log('Current participants state:', JSON.stringify(participants, null, 2));
+            console.log('Current peer connections:', Object.keys(peerConnections));
+            
+            // Create a map of existing participants for quick lookup
+            const existingParticipants = new Set(Object.keys(participants));
+            console.log('Existing participants before update:', Array.from(existingParticipants));
+            
+            // Process each participant in the received list
+            participantsList.forEach(participant => {
+                console.log('Processing participant:', JSON.stringify(participant, null, 2));
+                
+                // Skip if it's the local user - we handle local user separately
+                if (participant.id === userId) {
+                    console.log('Skipping local user in participant list - handling separately');
+                return;
+            }
+
+                // Update or create participant entry
+                if (!participants[participant.id]) {
+                    console.log('Adding new participant:', participant.id);
+                    participants[participant.id] = {
+                        id: participant.id,
+                        name: participant.name,
+                        stream: null,
+                        mic: participant.mic,
+                        video: participant.video
+                    };
+                    
+                    // Create peer connection for new participant
+                    console.log('Creating new peer connection for participant:', participant.id);
+                    createPeerConnection(participant.id, participant.name);
+                    
+                    // Force create and send offer for new participant
+                    setTimeout(() => {
+                        console.log('Force creating offer for participant:', participant.id);
+                        if (peerConnections[participant.id]) {
+                            peerConnections[participant.id].createOffer()
+                                .then(offer => {
+                                    console.log('Setting local description for forced offer');
+                                    return peerConnections[participant.id].setLocalDescription(offer);
+                                })
+                                .then(() => {
+                                    console.log('Sending forced offer to participant:', participant.id);
+                                    sendSignal({
+                                        type: 'offer',
+                                        to: participant.id,
+                                        data: peerConnections[participant.id].localDescription
+                                    });
+                                })
+                                .catch(error => {
+                                    console.error('Error creating forced offer:', error);
+                                });
+                        }
+                    }, 1000);
+                } else {
+                    console.log('Updating existing participant:', participant.id);
+                    // Update existing participant's state
+                    participants[participant.id].mic = participant.mic;
+                    participants[participant.id].video = participant.video;
+                }
+                
+                // Remove from existing participants set
+                existingParticipants.delete(participant.id);
+            });
+            
+            console.log('Participants to remove:', Array.from(existingParticipants));
+            
+            // Handle participants that are no longer in the list
+            existingParticipants.forEach(participantId => {
+                if (participantId !== userId) {
+                    console.log('Removing disconnected participant:', participantId);
+                    if (peerConnections[participantId]) {
+                        console.log('Closing peer connection for participant:', participantId);
+                        peerConnections[participantId].close();
+                        delete peerConnections[participantId];
+                    }
+                    delete participants[participantId];
+                }
+            });
+            
+            console.log('Final participants state:', JSON.stringify(participants, null, 2));
+            console.log('Final peer connections:', Object.keys(peerConnections));
+            
+            // Update UI to reflect current state
+            updateParticipantsUI();
+            
+            // Update video grid to show all participants including local user
+            updateVideoGrid();
+        }
+
+        function handleSignal(signal) {
+            console.log('=== DEBUG: handleSignal ===');
+            console.log('Received signal:', JSON.stringify(signal, null, 2));
+            
+            const { type, from, data } = signal;
+            console.log('Signal type:', type);
+            console.log('From user:', from);
+            console.log('Signal data:', data);
+
+            switch (type) {
+                case 'join':
+                    console.log('Processing join signal from:', from);
+                    if (!peerConnections[from]) {
+                        console.log('Creating peer connection for new participant:', from);
+                        createPeerConnection(from, data.userName);
+                    }
+                    break;
+                case 'user-disconnected':
+                    console.log('Processing user disconnect signal from:', from);
+                    if (peerConnections[from]) {
+                        console.log('Closing peer connection for disconnected user:', from);
+                        peerConnections[from].close();
+                        delete peerConnections[from];
+                    }
+                    if (participants[from]) {
+                        console.log('Removing participant:', from);
+                        delete participants[from];
+                        updateVideoGrid();
+                    }
+                    break;
+                case 'offer':
+                    console.log('Processing offer from:', from);
+                    console.log('Offer data:', data);
+                    if (peerConnections[from]) {
+                        console.log('Setting remote description for peer:', from);
+                        peerConnections[from].setRemoteDescription(new RTCSessionDescription(data))
+                        .then(() => {
+                                console.log('Creating answer for peer:', from);
+                                return peerConnections[from].createAnswer();
+                        })
+                        .then(answer => {
+                                console.log('Setting local description for peer:', from);
+                                return peerConnections[from].setLocalDescription(answer);
+                        })
+                        .then(() => {
+                                console.log('Sending answer to peer:', from);
+                                sendSignal({
+                                type: 'answer',
+                                    to: from,
+                                    data: peerConnections[from].localDescription
+                                });
+                        })
+                        .catch(error => {
+                            console.error('Error handling offer:', error);
+                        });
+                    } else {
+                        console.error('No peer connection found for:', from);
+                        console.log('Creating peer connection for offer from:', from);
+                        createPeerConnection(from, 'Unknown');
+                        
+                        // Retry setting remote description after connection is created
+                        setTimeout(() => {
+                            if (peerConnections[from]) {
+                                console.log('Retrying to set remote description for peer:', from);
+                                peerConnections[from].setRemoteDescription(new RTCSessionDescription(data))
+                                .then(() => {
+                                    console.log('Creating answer for peer:', from);
+                                    return peerConnections[from].createAnswer();
+                                })
+                                .then(answer => {
+                                    console.log('Setting local description for peer:', from);
+                                    return peerConnections[from].setLocalDescription(answer);
+                                })
+                                .then(() => {
+                                    console.log('Sending answer to peer:', from);
+                                    sendSignal({
+                                        type: 'answer',
+                                        to: from,
+                                        data: peerConnections[from].localDescription
+                                    });
+                                })
+                                .catch(error => {
+                                    console.error('Error handling offer retry:', error);
+                                });
+                            }
+                        }, 500);
+                    }
+                    break;
+                case 'answer':
+                    console.log('Processing answer from:', from);
+                    console.log('Answer data:', data);
+                    if (peerConnections[from]) {
+                        console.log('Setting remote description for peer:', from);
+                        peerConnections[from].setRemoteDescription(new RTCSessionDescription(data))
+                        .catch(error => {
+                            console.error('Error handling answer:', error);
+                        });
+                    } else {
+                        console.error('No peer connection found for:', from);
+                    }
+                    break;
+                case 'ice-candidate':
+                    console.log('Processing ICE candidate from:', from);
+                    console.log('ICE candidate data:', data);
+                    if (peerConnections[from]) {
+                        console.log('Adding ICE candidate for peer:', from);
+                        peerConnections[from].addIceCandidate(new RTCIceCandidate(data))
+                            .catch(error => {
+                                console.error('Error adding ICE candidate:', error);
+                            });
+                    } else {
+                        console.error('No peer connection found for:', from);
+                    }
+                    break;
+                default:
+                    console.warn('Unknown signal type:', type);
+            }
+        }
+
+        function createPeerConnection(peerId, peerName) {
+            console.log('=== DEBUG: createPeerConnection ===');
+            console.log('Creating peer connection for:', peerId, 'Name:', peerName);
+            
+            const peerConnection = new RTCPeerConnection(peerConnectionConfig);
+            console.log('RTCPeerConnection created');
+
+            // Add local stream tracks to the peer connection
+            if (localStream) {
+                console.log('Adding local stream tracks to peer connection');
+                localStream.getTracks().forEach(track => {
+                    console.log('Adding track:', track.kind);
+                    peerConnection.addTrack(track, localStream);
+                });
+            } else {
+                console.warn('No local stream available');
+            }
+
+            // Handle ICE candidates
+            peerConnection.onicecandidate = event => {
+                console.log('ICE candidate generated for peer:', peerId);
+                if (event.candidate) {
+                    console.log('Sending ICE candidate to peer:', peerId);
+                    sendSignal({
+                        type: 'ice-candidate',
+                        to: peerId,
+                        data: event.candidate
+                    });
+                }
+            };
+
+            // Handle connection state changes
+            peerConnection.onconnectionstatechange = () => {
+                console.log('Connection state changed for peer:', peerId);
+                console.log('New state:', peerConnection.connectionState);
+                
+                if (peerConnection.connectionState === 'connected') {
+                    console.log('Peer connection established with:', peerId);
+                } else if (peerConnection.connectionState === 'failed' || 
+                          peerConnection.connectionState === 'disconnected' || 
+                          peerConnection.connectionState === 'closed') {
+                    console.log('Peer connection failed or closed with:', peerId);
+                    // Attempt to reconnect if not closed
+                    if (peerConnection.connectionState !== 'closed') {
+                        console.log('Attempting to reconnect with peer:', peerId);
+                        reconnectPeer(peerId, peerName);
+                    }
+                }
+            };
+
+            // Handle ICE connection state changes
+            peerConnection.oniceconnectionstatechange = () => {
+                console.log('ICE connection state changed for peer:', peerId);
+                console.log('New ICE state:', peerConnection.iceConnectionState);
+                
+                if (peerConnection.iceConnectionState === 'failed') {
+                    console.log('ICE connection failed for peer:', peerId);
+                    // Attempt to restart ICE
+                    console.log('Attempting to restart ICE for peer:', peerId);
+                    peerConnection.restartIce();
+                }
+            };
+
+            // Handle negotiation needed
+            peerConnection.onnegotiationneeded = async () => {
+                console.log('Negotiation needed for peer:', peerId);
+                try {
+                    if (isTeacher) {
+                        console.log('Creating offer as teacher');
+                        const offer = await peerConnection.createOffer();
+                        await peerConnection.setLocalDescription(offer);
+                        sendSignal({
+                            type: 'offer',
+                            to: peerId,
+                            data: peerConnection.localDescription
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error during negotiation:', error);
+                }
+            };
+
+            // Handle incoming tracks
+            peerConnection.ontrack = event => {
+                console.log('=== DEBUG: ontrack ===');
+                console.log('Received track from peer:', peerId);
+                console.log('Track kind:', event.track.kind);
+                console.log('Streams count:', event.streams.length);
+                
+                if (event.streams && event.streams.length > 0) {
+                    const remoteStream = event.streams[0];
+                    console.log('Remote stream received for peer:', peerId);
+                
+                if (participants[peerId]) {
+                    console.log('Updating participant stream:', peerId);
+                        participants[peerId].stream = remoteStream;
+                        
+                        // Update the video grid to show the new stream
+                    updateVideoGrid();
+                        
+                        console.log('Stream assigned and video grid updated for participant:', peerId);
+                } else {
+                    console.error('Participant not found for peer:', peerId);
+                    }
+                } else {
+                    console.warn('No streams in track event for peer:', peerId);
+                }
+            };
+
+            peerConnections[peerId] = peerConnection;
+            console.log('Peer connection stored for:', peerId);
+
+            // Create and send offer immediately if we're the teacher
+            if (isTeacher) {
+                console.log('Creating initial offer for new participant:', peerId);
+                peerConnection.createOffer()
+                    .then(offer => {
+                        console.log('Setting local description for initial offer');
+                        return peerConnection.setLocalDescription(offer);
+                    })
+                    .then(() => {
+                        console.log('Sending initial offer to participant:', peerId);
+                        sendSignal({
+                            type: 'offer',
+                            to: peerId,
+                            data: peerConnection.localDescription
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error creating initial offer:', error);
+                    });
+            }
+
+            return peerConnection;
+        }
+
+        async function reconnectPeer(peerId, peerName) {
+            console.log('=== DEBUG: reconnectPeer ===');
+            console.log('Attempting to reconnect with peer:', peerId);
+            
+            try {
+                // Close existing connection if any
+                if (peerConnections[peerId]) {
+                    peerConnections[peerId].close();
+                    delete peerConnections[peerId];
+                }
+                
+                // Create new connection
+                const newConnection = createPeerConnection(peerId, peerName);
+                
+                // Create and send new offer if we're the teacher
+                if (isTeacher) {
+                    console.log('Creating new offer for reconnection');
+                    const offer = await newConnection.createOffer();
+                    await newConnection.setLocalDescription(offer);
+                    sendSignal({
+                        type: 'offer',
+                        to: peerId,
+                        data: newConnection.localDescription
+                    });
+                }
+            } catch (error) {
+                console.error('Error during reconnection:', error);
+            }
+        }
+
+        function sendSignal(signal) {
+            console.log('=== DEBUG: sendSignal ===');
+            console.log('Sending signal:', JSON.stringify(signal, null, 2));
+            
+            // Ensure signal has required fields
+            if (!signal.type || !signal.to) {
+                console.error('Invalid signal format:', signal);
+                return;
+            }
+
+            // Add sessionId and from to signal
+            signal.sessionId = sessionId;
+            signal.from = userId;
+            
+            if (stompClient && stompClient.connected) {
+                const destination = "/app/video-session/signal";
+                console.log('Sending signal to destination:', destination);
+                stompClient.send(destination, {}, JSON.stringify(signal));
+                console.log('Signal sent successfully');
+            } else {
+                console.error('WebSocket not connected, signal queued for later');
+                // Don't attempt to reconnect here to avoid loops
+                // The connection will be established when needed
+            }
+        }
+
+        // Check WebSocket connection status
+        function checkWebSocketStatus() {
+            console.log('=== DEBUG: checkWebSocketStatus ===');
+            console.log('StompClient exists:', !!stompClient);
+            console.log('StompClient connected:', stompClient ? stompClient.connected : 'N/A');
+            console.log('StompClient readyState:', stompClient ? stompClient.ws.readyState : 'N/A');
+            
+            if (!stompClient || !stompClient.connected) {
+                console.log('WebSocket not connected, attempting to reconnect...');
+                connectWebSocket();
+            } else {
+                console.log('WebSocket is connected and ready');
+            }
+        }
+
+        // Check connection status periodically
+        setInterval(checkWebSocketStatus, 5000);
+
+        // Force display local video after connection
+        setTimeout(() => {
+            forceDisplayLocalVideo();
+        }, 1000);
+
+        // Force display local video
+        function forceDisplayLocalVideo() {
+            if (!localStream) {
+                console.error('No local stream available');
+                return;
+            }
+            
+            const videoGrid = document.getElementById('videoGrid');
+            if (!videoGrid) {
+                console.error('Video grid not found');
+                return;
+            }
+            
+            // Create or update local video element
+            let localVideoContainer = document.getElementById(`video-${userId}`);
+            if (!localVideoContainer) {
+                localVideoContainer = document.createElement('div');
+                localVideoContainer.id = `video-${userId}`;
+                localVideoContainer.className = 'video-item';
+                
+                const videoElement = document.createElement('video');
+                videoElement.autoplay = true;
+                videoElement.playsinline = true;
+                videoElement.id = `video-element-${userId}`;
+                videoElement.muted = true; // Mute local video
+                
+                const nameDisplay = document.createElement('div');
+                nameDisplay.className = 'participant-name';
+                nameDisplay.textContent = userName + ' (Vous)';
+                
+                localVideoContainer.appendChild(videoElement);
+                localVideoContainer.appendChild(nameDisplay);
+                videoGrid.appendChild(localVideoContainer);
+            }
+            
+            // Set video stream
+            const videoElement = document.getElementById(`video-element-${userId}`);
+            if (videoElement) {
+                videoElement.srcObject = localStream;
+                
+                // Force play
+                videoElement.play().then(() => {
+                    console.log('Local video playing successfully');
+                }).catch(error => {
+                    console.error('Error playing local video:', error);
+                });
+            }
+        }
+
+        // Initialize local stream
+        navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+            .then(stream => {
+                localStream = stream;
+                
+                // Assign local stream to local participant
+                participants[userId].stream = localStream;
+                
+                // Force display of local stream immediately
+                setTimeout(() => {
+                    updateVideoGrid();
+                }, 100);
+                
+                // Connect to WebSocket after stream is ready
+                connectWebSocket();
+            })
+            .catch(error => {
+                console.error('Error accessing media devices:', error);
+                alert('Impossible d\'accéder à votre caméra ou microphone. Veuillez vérifier les permissions.');
+            });
+
+        // Toggle Mic
+        toggleMic.addEventListener('click', () => {
+            const audioTrack = localStream.getAudioTracks()[0];
+            if (audioTrack) {
+                const newState = !audioTrack.enabled;
+                audioTrack.enabled = newState;
+                toggleMic.classList.toggle('active', newState);
+                headerToggleMic.classList.toggle('active', newState);
+                stompClient.send("/app/video-session/mic-state", {}, JSON.stringify({
+                    sessionId: sessionId,
+                    userId: userId,
+                    micActive: newState
+                }));
+                participants[userId].mic = newState;
+                updateParticipantState(userId, newState, participants[userId].video);
+            }
+        });
+
+        headerToggleMic.addEventListener('click', () => {
+            toggleMic.click(); // Trigger the main button click
+        });
+
+        // Toggle Video
+        toggleVideo.addEventListener('click', () => {
+            const videoTrack = localStream.getVideoTracks()[0];
+            if (videoTrack) {
+                const newState = !videoTrack.enabled;
+                videoTrack.enabled = newState;
+                toggleVideo.classList.toggle('active', newState);
+                headerToggleVideo.classList.toggle('active', newState);
+
+                stompClient.send("/app/video-session/video-state", {}, JSON.stringify({
+                    sessionId: sessionId,
+                    userId: userId,
+                    videoActive: newState
+                }));
+                participants[userId].video = newState;
+                updateParticipantState(userId, participants[userId].mic, newState);
+            }
+        });
+
+        headerToggleVideo.addEventListener('click', () => {
+            toggleVideo.click(); // Trigger the main button click
+        });
+
+        // Leave Call
+        leaveCall.addEventListener('click', () => {
+            if (stompClient) {
+                stompClient.disconnect(() => {
+                    console.log('Disconnected from WebSocket.');
+                    localStream.getTracks().forEach(track => track.stop());
+                    for (const pcId in peerConnections) {
+                        if (peerConnections[pcId]) {
+                            peerConnections[pcId].close();
+                        }
+                    }
+                    window.location.href = `/video-session/list`; // Redirect to list page
+                });
+            }
+        });
+
+        function updateParticipantState(id, micActive, videoActive) {
+            if (participants[id]) {
+                participants[id].mic = micActive;
+                participants[id].video = videoActive;
+
+                // Update video element display for remote users
+                const videoContainer = document.getElementById(`video-${id}`);
+                if (videoContainer) {
+                    videoContainer.style.display = videoActive ? 'block' : 'none';
+                    }
+            }
+        }
+
+    </script>
+</body>
+</html> 

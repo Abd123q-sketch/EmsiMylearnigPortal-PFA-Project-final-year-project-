@@ -1,0 +1,7 @@
+-- Insertion de messages de test
+INSERT INTO message (sender_type, sender_id, receiver_type, receiver_id, subject, content, timestamp, is_read, deleted_by_sender, deleted_by_receiver) VALUES
+('Enseignant', 1, 'Etudiant', 1, 'Bienvenue au cours de Spring Boot', 'Bonjour, je vous souhaite la bienvenue dans le cours de Spring Boot. Nous commencerons par les bases du framework.', NOW() - INTERVAL 2 DAY, true, false, false),
+('Etudiant', 1, 'Enseignant', 1, 'Question sur le devoir', 'Bonjour professeur, j''ai une question concernant le devoir de la semaine dernière. Pouvez-vous m''aider ?', NOW() - INTERVAL 1 DAY, false, false, false),
+('Admin', 1, 'Enseignant', 1, 'Réunion pédagogique', 'Bonjour, nous organisons une réunion pédagogique vendredi à 14h. Votre présence est requise.', NOW() - INTERVAL 12 HOUR, false, false, false),
+('Enseignant', 1, 'Admin', 1, 'Demande de matériel', 'Bonjour, j''aurais besoin de nouveau matériel pour le laboratoire informatique.', NOW() - INTERVAL 6 HOUR, false, false, false),
+('Etudiant', 1, 'Admin', 1, 'Problème d''inscription', 'Bonjour, j''ai un problème avec mon inscription aux cours. Pouvez-vous m''aider ?', NOW() - INTERVAL 3 HOUR, false, false, false); 

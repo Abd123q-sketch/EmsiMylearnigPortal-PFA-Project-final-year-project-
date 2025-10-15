@@ -1,0 +1,6 @@
+@echo off
+echo Installation de PeerJS...
+npm install -g peer
+
+echo Démarrage du serveur PeerJS...
+peerjs --port 9000

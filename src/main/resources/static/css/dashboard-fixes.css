@@ -1,0 +1,303 @@
+/* Dashboard Button Fixes */
+
+/* Sidebar fixes */
+.sidebar a {
+    color: var(--white);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    margin: 8px 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    font-size: 0.9rem;
+    border: none;
+    background: none;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background-color: rgba(255, 255, 255, 0.15);
+    transform: translateX(2px);
+    color: var(--white);
+    text-decoration: none;
+}
+
+.sidebar a i {
+    margin-right: 10px;
+    font-size: 1rem;
+    width: 20px;
+    text-align: center;
+}
+
+/* Remove Bootstrap button styles from sidebar links */
+.sidebar .btn,
+.sidebar .btn-primary,
+.sidebar .btn-secondary,
+.sidebar .btn-danger {
+    background: none !important;
+    border: none !important;
+    color: var(--white) !important;
+    padding: 10px 12px !important;
+    font-weight: 500 !important;
+    font-size: 0.9rem !important;
+    border-radius: 6px !important;
+    transition: all 0.3s ease !important;
+    text-decoration: none !important;
+    display: flex !important;
+    align-items: center !important;
+    margin: 8px 0 !important;
+}
+
+.sidebar .btn:hover,
+.sidebar .btn-primary:hover,
+.sidebar .btn-secondary:hover,
+.sidebar .btn-danger:hover {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    transform: translateX(2px) !important;
+    color: var(--white) !important;
+    text-decoration: none !important;
+}
+
+/* Navbar fixes */
+.navbar .btn {
+    padding: 6px 12px;
+    font-size: 0.875rem;
+    border-radius: 4px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Table button fixes */
+.table .btn {
+    padding: 4px 8px;
+    font-size: 0.8rem;
+    border-radius: 4px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin: 2px;
+}
+
+.table .btn-group {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.table .btn-group .btn {
+    margin: 0;
+}
+
+/* Form button fixes */
+.form-select {
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+}
+
+.form-select:focus {
+    border-color: #146c43;
+    box-shadow: 0 0 0 0.2rem rgba(20, 108, 67, 0.25);
+    outline: none;
+}
+
+/* Card button fixes */
+.card .btn {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.3s ease;
+}
+
+/* Messaging button fixes */
+.messaging-tab {
+    background: none;
+    border: none;
+    color: #6c757d;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    padding: 15px 20px;
+    flex: 1;
+    text-align: center;
+}
+
+.messaging-tab:hover {
+    background: #e9ecef;
+    color: #495057;
+}
+
+.messaging-tab.active {
+    color: #146c43;
+    background: white;
+}
+
+.messaging-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #146c43;
+}
+
+.new-message-btn {
+    background: linear-gradient(135deg, #146c43 0%, #198754 100%);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.new-message-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(20, 108, 67, 0.3);
+    color: white;
+    text-decoration: none;
+}
+
+/* Modal button fixes */
+.modal .btn {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.3s ease;
+}
+
+.modal .btn-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.modal .btn-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Responsive fixes */
+@media (max-width: 768px) {
+    .sidebar a {
+        padding: 12px 15px;
+        font-size: 1rem;
+    }
+    
+    .table .btn {
+        padding: 6px 10px;
+        font-size: 0.85rem;
+    }
+    
+    .table .btn-group {
+        flex-direction: column;
+        gap: 3px;
+    }
+    
+    .messaging-tab {
+        padding: 12px 15px;
+        font-size: 0.9rem;
+    }
+}
+
+/* Ensure consistent button styling across all dashboards */
+.btn {
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.btn:hover {
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.btn-primary {
+    background-color: #146c43;
+    border-color: #146c43;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #198754;
+    border-color: #198754;
+    color: white;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+    border-color: #545b62;
+    color: white;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #c82333;
+    border-color: #bd2130;
+    color: white;
+}
+
+.btn-outline-primary {
+    color: #146c43;
+    border-color: #146c43;
+    background-color: transparent;
+}
+
+.btn-outline-primary:hover {
+    color: white;
+    background-color: #146c43;
+    border-color: #146c43;
+}
+
+.btn-outline-secondary {
+    color: #6c757d;
+    border-color: #6c757d;
+    background-color: transparent;
+}
+
+.btn-outline-secondary:hover {
+    color: white;
+    background-color: #6c757d;
+    border-color: #6c757d;
+} 

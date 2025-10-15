@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Affichage Certificat - Diagnostic</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .test-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .test-content {
+            margin-bottom: 30px;
+        }
+        .message-preview {
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            background: #f8f9fa;
+            min-height: 200px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1050;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border: none;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #146c43 0%, #198754 100%);
+            color: white;
+            padding: 20px 25px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-body {
+            padding: 25px;
+        }
+        .message-detail-content {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        .message-detail-content div {
+            max-width: 100%;
+        }
+        .message-detail-content a {
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        .message-detail-content a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40,167,69,0.4) !important;
+        }
+        .message-detail-content .fas {
+            font-family: "Font Awesome 6 Free" !important;
+            font-weight: 900 !important;
+        }
+        .message-detail-content i.fas {
+            font-family: "Font Awesome 6 Free" !important;
+            font-weight: 900 !important;
+        }
+        .message-detail-content button {
+            cursor: pointer;
+        }
+        .message-detail-content * {
+            box-sizing: border-box;
+        }
+        .debug-info {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h2><i class="fas fa-bug me-2"></i>Test Diagnostic - Affichage Certificat</h2>
+            <p>Diagnostic du problème d'affichage des messages de certificats</p>
+        </div>
+        
+        <div class="test-content">
+            <h4>1. Test du Contenu HTML Brut</h4>
+            <div class="message-preview" id="raw-content">
+                <!-- Contenu HTML brut sera affiché ici -->
+            </div>
+            
+            <h4>2. Test du Contenu HTML Interprété</h4>
+            <div class="message-preview" id="interpreted-content">
+                <!-- Contenu HTML interprété sera affiché ici -->
+            </div>
+            
+            <h4>3. Test de la Modal (comme dans l'app réelle)</h4>
+            <button class="btn btn-primary" onclick="showTestModal()">
+                <i class="fas fa-eye me-2"></i>Ouvrir la Modal de Test
+            </button>
+            
+            <h4 class="mt-4">4. Informations de Debug</h4>
+            <div class="debug-info" id="debug-info">
+                <!-- Informations de debug -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de test -->
+    <div id="test-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Test Modal - Affichage Certificat</h4>
+                <button type="button" class="btn-close" onclick="closeModal()"></button>
+            </div>
+            <div class="modal-body">
+                <div class="message-detail-content" id="modal-content">
+                    <!-- Contenu de la modal -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Contenu HTML de test (similaire à celui généré par CertificatService)
+        const certificatHTML = `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h2 style="color: #28a745; margin-bottom: 10px;">🎉 Félicitations !</h2>
+                    <p style="font-size: 18px; color: #333; margin-bottom: 5px;"><strong>Etudiant1 etudiant1</strong></p>
+                </div>
+                
+                <div style="background: white; padding: 25px; border-radius: 8px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <h3 style="color: #495057; margin-bottom: 20px; text-align: center;">Certificat de Réussite</h3>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <p style="margin-bottom: 10px;"><strong>Cours :</strong> <span style="color: #007bff;">Nouveau cours</span></p>
+                        <p style="margin-bottom: 10px;"><strong>Note générale :</strong> <span style="color: #28a745; font-size: 18px; font-weight: bold;">18,00/20</span></p>
+                        <p style="margin-bottom: 10px;"><strong>Date de validation :</strong> 25/06/2025 à 20:40</p>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="/uploads/certificats/certificat_10_87_1750880413952.pdf" target="_blank" style="display: inline-block; background: #28a745; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 15px rgba(40,167,69,0.3); transition: all 0.3s ease;">
+                            <i class="fas fa-download" style="margin-right: 8px;"></i>
+                            📄 Télécharger le Certificat
+                        </a>
+                    </div>
+                </div>
+                
+                <div style="background: #e8f5e8; padding: 20px; border-radius: 8px; border-left: 4px solid #28a745;">
+                    <p style="margin: 0; color: #155724; font-style: italic;">
+                        <strong>💡 Note :</strong> Ce certificat atteste de votre réussite et de votre engagement dans l'apprentissage.
+                        Continuez sur cette voie ! 🚀
+                    </p>
+                </div>
+                
+                <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #dee2e6; text-align: center;">
+                    <p style="margin: 0; color: #6c757d; font-size: 14px;">
+                        Cordialement,<br>
+                        <strong>Enseigant1 enseignant1</strong>
+                    </p>
+                </div>
+            </div>
+        `;
+
+        // Fonction pour échapper le HTML (comme dans messaging.js)
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Fonction pour nettoyer le contenu HTML (comme dans messaging.js)
+        function cleanContent(content) {
+            let cleanContent = content;
+            
+            // S'assurer que les icônes Font Awesome sont correctement formatées
+            cleanContent = cleanContent.replace(/<i class="fas fa-([^"]+)"/g, '<i class="fas fa-$1" style="font-family: \'Font Awesome 6 Free\'; font-weight: 900;"');
+            
+            return cleanContent;
+        }
+
+        // Afficher le contenu HTML brut
+        function showRawContent() {
+            const rawDiv = document.getElementById('raw-content');
+            rawDiv.innerHTML = `<pre>${escapeHtml(certificatHTML)}</pre>`;
+        }
+
+        // Afficher le contenu HTML interprété
+        function showInterpretedContent() {
+            const interpretedDiv = document.getElementById('interpreted-content');
+            interpretedDiv.innerHTML = certificatHTML;
+        }
+
+        // Afficher la modal de test
+        function showTestModal() {
+            const modal = document.getElementById('test-modal');
+            const content = document.getElementById('modal-content');
+            
+            console.log("=== TEST MODAL ===");
+            console.log("Contenu original:", certificatHTML.substring(0, 200) + "...");
+            
+            // Nettoyer le contenu comme dans messaging.js
+            const cleanedContent = cleanContent(certificatHTML);
+            console.log("Contenu nettoyé:", cleanedContent.substring(0, 200) + "...");
+            
+            // Insérer le contenu
+            content.innerHTML = cleanedContent;
+            
+            console.log("Contenu inséré dans le DOM:", content.innerHTML.substring(0, 200) + "...");
+            console.log("Nombre d'éléments <i> trouvés:", content.querySelectorAll('i').length);
+            console.log("Nombre d'éléments <a> trouvés:", content.querySelectorAll('a').length);
+            console.log("Nombre d'éléments <div> trouvés:", content.querySelectorAll('div').length);
+            
+            modal.style.display = 'block';
+        }
+
+        // Fermer la modal
+        function closeModal() {
+            document.getElementById('test-modal').style.display = 'none';
+        }
+
+        // Afficher les informations de debug
+        function showDebugInfo() {
+            const debugDiv = document.getElementById('debug-info');
+            debugDiv.innerHTML = `
+                <strong>Informations de Debug:</strong><br>
+                - Longueur du contenu HTML: ${certificatHTML.length} caractères<br>
+                - Contient des balises &lt;i&gt;: ${certificatHTML.includes('<i class="fas')}<br>
+                - Contient des balises &lt;a&gt;: ${certificatHTML.includes('<a')}<br>
+                - Contient des balises &lt;div&gt;: ${certificatHTML.includes('<div')}<br>
+                - Contient des emojis: ${certificatHTML.includes('🎉')}<br>
+                - Font Awesome chargé: ${typeof FontAwesome !== 'undefined'}<br>
+                - User Agent: ${navigator.userAgent}<br>
+                <br>
+                <strong>Test d'échappement:</strong><br>
+                - Contenu échappé: ${escapeHtml(certificatHTML.substring(0, 100))}...<br>
+                <br>
+                <strong>Test de nettoyage:</strong><br>
+                - Contenu nettoyé: ${cleanContent(certificatHTML.substring(0, 100))}...
+            `;
+        }
+
+        // Initialiser les tests
+        document.addEventListener('DOMContentLoaded', function() {
+            showRawContent();
+            showInterpretedContent();
+            showDebugInfo();
+            
+            console.log("=== DIAGNOSTIC INITIALISÉ ===");
+            console.log("Contenu HTML de test:", certificatHTML);
+        });
+    </script>
+</body>
+</html> 

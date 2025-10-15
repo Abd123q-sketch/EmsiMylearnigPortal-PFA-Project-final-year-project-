@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Quiz - ' + ${quiz.titre}">Évaluation du Module</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/quiz-player.css}">
+</head>
+<body>
+    <div class="quiz-page-container">
+        <div class="quiz-header">
+            <a th:href="@{'/course-learning/' + ${quiz.module.cours.id} + '?moduleId=' + ${quiz.module.id}}" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <div class="header-content">
+                <h1 class="quiz-title" th:text="${quiz.titre}">Test your knowledge</h1>
+                <div class="quiz-meta">
+                    <span>Practice Quiz</span> &bull;
+                    <span th:text="${quiz.questions.size()} + ' total points'"></span>
+                </div>
+            </div>
+        </div>
+
+        <main class="quiz-body">
+            <form id="quiz-form" th:data-quiz-id="${quiz.id}">
+                <div th:each="question, iterStat : ${quiz.questions}" class="question-block" th:id="'question-block-' + ${question.id}">
+                    <div class="question-header">
+                        <p class="question-number" th:text="'Question ' + ${iterStat.count}"></p>
+                        <span class="question-points">1 point</span>
+                    </div>
+                    <p class="question-text" th:text="${question.question}"></p>
+
+                    <div class="options-group">
+                        <div class="option">
+                            <input type="radio" th:name="'question-' + ${question.id}" th:id="'q' + ${question.id} + '-a'" value="A">
+                            <label th:for="'q' + ${question.id} + '-a'" th:text="${question.choixA}"></label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" th:name="'question-' + ${question.id}" th:id="'q' + ${question.id} + '-b'" value="B">
+                            <label th:for="'q' + ${question.id} + '-b'" th:text="${question.choixB}"></label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" th:name="'question-' + ${question.id}" th:id="'q' + ${question.id} + '-c'" value="C">
+                            <label th:for="'q' + ${question.id} + '-c'" th:text="${question.choixC}"></label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" th:name="'question-' + ${question.id}" th:id="'q' + ${question.id} + '-d'" value="D">
+                            <label th:for="'q' + ${question.id} + '-d'" th:text="${question.choixD}"></label>
+                        </div>
+                    </div>
+                    <div class="feedback-block"></div>
+                </div>
+
+                <div class="quiz-submission">
+                    <button type="submit" class="submit-btn">Submit</button>
+                </div>
+            </form>
+
+             <!-- Section des résultats -->
+            <div id="results-container" class="results-container" style="display: none;">
+                <h2>Results</h2>
+                <div class="score-summary">
+                    <p>Grade</p>
+                    <p class="score-percentage">100%</p>
+                </div>
+                <p class="feedback-message">Congratulations, you passed!</p>
+                <button id="retake-quiz-btn" class="retake-btn">Retake Quiz</button>
+            </div>
+        </main>
+        <!-- Bouton Passer à l'évaluation finale -->
+        <div th:if="${showEvaluationFinaleButton}" class="final-eval-btn-container" style="text-align:center; margin-top:2rem;">
+            <a th:href="@{'/evaluation-finale/' + ${quiz.module.cours.id}}" class="btn btn-success">
+                Passer à l'évaluation finale
+            </a>
+        </div>
+    </div>
+
+    <script th:src="@{/js/quiz-player.js}"></script>
+</body>
+</html> 

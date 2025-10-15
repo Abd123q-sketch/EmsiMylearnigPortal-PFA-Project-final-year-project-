@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test HTML Rendering - Messages Certificats</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .test-container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+        .message-preview {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            margin: 10px 0;
+        }
+        .debug-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h2><i class="fas fa-bug me-2"></i>Test HTML Rendering - Messages Certificats</h2>
+
+        <div class="test-section">
+            <h4>1. Test HTML Direct (Devrait fonctionner)</h4>
+            <div class="message-preview" id="direct-html">
+                <!-- HTML direct -->
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h4>2. Test HTML via innerHTML (Devrait fonctionner)</h4>
+            <div class="message-preview" id="innerhtml-test">
+                <!-- HTML via innerHTML -->
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h4>3. Test HTML Échappé puis Déséchappé</h4>
+            <div class="message-preview" id="escaped-test">
+                <!-- HTML échappé puis déséchappé -->
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h4>4. Test API - Récupération d'un Vrai Message</h4>
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="user-type">Type d'utilisateur :</label>
+                    <select class="form-control" id="user-type">
+                        <option value="Etudiant">Étudiant</option>
+                        <option value="Enseignant">Enseignant</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="user-id">ID utilisateur :</label>
+                    <input type="number" class="form-control" id="user-id" value="1">
+                </div>
+                <div class="col-md-3">
+                    <label for="box-type">Type de boîte :</label>
+                    <select class="form-control" id="box-type">
+                        <option value="inbox">Boîte de réception</option>
+                        <option value="sent">Messages envoyés</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-primary form-control" onclick="testApiMessage()">
+                        <i class="fas fa-search me-2"></i>Tester API
+                    </button>
+            </div>
+            </div>
+            <div id="api-result" class="mt-3"></div>
+        </div>
+
+        <div class="test-section">
+            <h4>5. Informations de Debug</h4>
+            <div class="debug-info" id="debug-info">
+                <!-- Informations de debug -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // HTML de test (similaire à celui généré par CertificatService)
+        const testHTML = `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h2 style="color: #28a745; margin-bottom: 10px; font-size: 24px;">🎉 Félicitations !</h2>
+                    <p style="font-size: 18px; color: #333; margin-bottom: 5px; font-weight: bold;">Etudiant Test</p>
+                </div>
+                
+                <div style="background: white; padding: 25px; border-radius: 8px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <h3 style="color: #495057; margin-bottom: 20px; text-align: center; font-size: 20px;">Certificat de Réussite</h3>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <p style="margin-bottom: 10px; font-size: 16px;"><strong style="color: #495057;">Cours :</strong> <span style="color: #007bff; font-weight: bold;">Cours de Test</span></p>
+                        <p style="margin-bottom: 10px; font-size: 16px;"><strong style="color: #495057;">Note générale :</strong> <span style="color: #28a745; font-size: 18px; font-weight: bold;">18.50/20</span></p>
+                        <p style="margin-bottom: 10px; font-size: 16px;"><strong style="color: #495057;">Date de validation :</strong> <span style="color: #6c757d;">25/01/2025 à 15:30</span></p>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="/uploads/certificats/test_certificat.pdf" target="_blank" style="display: inline-block; background: #28a745; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 15px rgba(40,167,69,0.3); transition: all 0.3s ease;">
+                            <i class="fas fa-download" style="margin-right: 8px;"></i>
+                            📄 Télécharger le Certificat
+                        </a>
+                    </div>
+                </div>
+                
+                <div style="background: #e8f5e8; padding: 20px; border-radius: 8px; border-left: 4px solid #28a745;">
+                    <p style="margin: 0; color: #155724; font-style: italic; font-size: 14px;">
+                        <strong>💡 Note :</strong> Ce certificat atteste de votre réussite et de votre engagement dans l'apprentissage. 
+                        Continuez sur cette voie ! 🚀
+                    </p>
+                </div>
+                
+                <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #dee2e6; text-align: center;">
+                    <p style="margin: 0; color: #6c757d; font-size: 14px;">
+                        Cordialement,<br>
+                        <strong>Enseignant Test</strong>
+                    </p>
+                </div>
+            </div>
+        `;
+
+        // Fonction pour échapper le HTML (comme dans messaging.js)
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Fonction pour déséchapper le HTML (comme dans messaging.js)
+        function unescapeHtml(text) {
+            return text
+                .replace(/&amp;/g, '&')
+                .replace(/&lt;/g, '<')
+                .replace(/&gt;/g, '>')
+                .replace(/&quot;/g, '"')
+                .replace(/&#39;/g, "'")
+                .replace(/&#x27;/g, "'")
+                .replace(/&#x2F;/g, '/');
+        }
+
+        // Test 1: HTML direct
+        function testDirectHTML() {
+            const container = document.getElementById('direct-html');
+            container.innerHTML = testHTML;
+            console.log("Test 1 - HTML direct:", container.innerHTML.substring(0, 100) + "...");
+        }
+
+        // Test 2: HTML via innerHTML
+        function testInnerHTML() {
+            const container = document.getElementById('innerhtml-test');
+            container.innerHTML = testHTML;
+            console.log("Test 2 - innerHTML:", container.innerHTML.substring(0, 100) + "...");
+        }
+
+        // Test 3: HTML échappé puis déséchappé
+        function testEscapedHTML() {
+            const container = document.getElementById('escaped-test');
+            const escaped = escapeHtml(testHTML);
+            const unescaped = unescapeHtml(escaped);
+            container.innerHTML = unescaped;
+            console.log("Test 3 - Échappé puis déséchappé:", container.innerHTML.substring(0, 100) + "...");
+        }
+
+        // Test API
+        async function testApiMessage() {
+            const userType = document.getElementById('user-type').value;
+            const userId = document.getElementById('user-id').value;
+            const boxType = document.getElementById('box-type').value;
+            const resultDiv = document.getElementById('api-result');
+            
+            resultDiv.innerHTML = '<div class="alert alert-info">Récupération des messages...</div>';
+            
+            try {
+                const endpoint = boxType === 'inbox' ? '/messages/inbox' : '/messages/sent';
+                const url = `${endpoint}?userType=${userType}&userId=${userId}`;
+                
+                console.log('Test API - URL:', url);
+                
+                const response = await fetch(url);
+                const messages = await response.json();
+                
+                console.log('Messages récupérés:', messages);
+                
+                if (messages.length === 0) {
+                    resultDiv.innerHTML = '<div class="alert alert-warning">Aucun message trouvé pour cet utilisateur.</div>';
+                    return;
+                }
+                
+                // Chercher un message de certificat
+                const certificatMessage = messages.find(msg => 
+                    msg.subject && msg.subject.includes('certificat') || 
+                    msg.content && msg.content.includes('certificat')
+                );
+                
+                if (certificatMessage) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <h5>Message de certificat trouvé !</h5>
+                            <p><strong>Sujet:</strong> ${certificatMessage.subject}</p>
+                            <p><strong>Date:</strong> ${new Date(certificatMessage.timestamp).toLocaleString()}</p>
+                            <p><strong>Contenu (premiers 200 caractères):</strong></p>
+                            <pre style="background: #f8f9fa; padding: 10px; border-radius: 5px; font-size: 12px;">${certificatMessage.content.substring(0, 200)}...</pre>
+                            <button class="btn btn-primary btn-sm" onclick="testRealMessage('${JSON.stringify(certificatMessage).replace(/'/g, "\\'")}')">
+                                Tester l'affichage de ce message
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-info">
+                            <h5>Messages trouvés (${messages.length})</h5>
+                            <p>Aucun message de certificat trouvé. Voici le premier message :</p>
+                            <p><strong>Sujet:</strong> ${messages[0].subject}</p>
+                            <p><strong>Contenu (premiers 200 caractères):</strong></p>
+                            <pre style="background: #f8f9fa; padding: 10px; border-radius: 5px; font-size: 12px;">${messages[0].content.substring(0, 200)}...</pre>
+                            <button class="btn btn-primary btn-sm" onclick="testRealMessage('${JSON.stringify(messages[0]).replace(/'/g, "\\'")}')">
+                                Tester l'affichage de ce message
+                            </button>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Erreur API:', error);
+                resultDiv.innerHTML = `<div class="alert alert-danger">Erreur lors de la récupération des messages: ${error.message}</div>`;
+            }
+        }
+
+        // Tester l'affichage d'un vrai message
+        function testRealMessage(messageJson) {
+            const message = JSON.parse(messageJson);
+            const debugInfo = document.getElementById('debug-info');
+            
+            console.log("=== TEST MESSAGE RÉEL ===");
+            console.log("Message:", message);
+            console.log("Contenu original:", message.content);
+            
+            // Utiliser la même logique que dans messaging.js
+            const hasHtml = message.content.includes('<') && message.content.includes('>');
+            console.log("Contient du HTML:", hasHtml);
+            
+            let finalContent = message.content;
+            
+            if (hasHtml) {
+                // Nettoyer le contenu HTML
+                finalContent = finalContent.replace(/&amp;/g, '&');
+                finalContent = finalContent.replace(/&lt;/g, '<');
+                finalContent = finalContent.replace(/&gt;/g, '>');
+                finalContent = finalContent.replace(/&quot;/g, '"');
+                finalContent = finalContent.replace(/&#39;/g, "'");
+                
+                // S'assurer que les icônes Font Awesome sont correctement formatées
+                finalContent = finalContent.replace(/<i class="fas fa-([^"]+)"/g, '<i class="fas fa-$1" style="font-family: \'Font Awesome 6 Free\'; font-weight: 900;"');
+            }
+            
+            console.log("Contenu final:", finalContent);
+            
+            // Afficher les informations de debug
+            debugInfo.innerHTML = `
+                <h6>Informations de Debug:</h6>
+                <p><strong>Contenu original (premiers 200 caractères):</strong></p>
+                <pre>${message.content.substring(0, 200)}...</pre>
+                <p><strong>Contient du HTML:</strong> ${hasHtml}</p>
+                <p><strong>Contenu final (premiers 200 caractères):</strong></p>
+                <pre>${finalContent.substring(0, 200)}...</pre>
+                <p><strong>Nombre de balises &lt;div&gt;:</strong> ${(finalContent.match(/<div/g) || []).length}</p>
+                <p><strong>Nombre de balises &lt;a&gt;:</strong> ${(finalContent.match(/<a/g) || []).length}</p>
+                <p><strong>Nombre de balises &lt;i&gt;:</strong> ${(finalContent.match(/<i/g) || []).length}</p>
+            `;
+            
+            // Créer un nouveau conteneur pour tester l'affichage
+            const testContainer = document.createElement('div');
+            testContainer.className = 'message-preview';
+            testContainer.innerHTML = finalContent;
+            
+            // Insérer après les autres tests
+            const lastSection = document.querySelector('.test-section:last-child');
+            lastSection.appendChild(testContainer);
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            testDirectHTML();
+            testInnerHTML();
+            testEscapedHTML();
+        });
+    </script>
+</body>
+</html> 

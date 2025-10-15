@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Test API Messagerie</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .result { margin: 10px 0; padding: 10px; background: #f5f5f5; border-radius: 3px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test API Messagerie - Filtrage des Enseignants</h1>
+    
+    <div class="test-section">
+        <h3>Test 1: Tous les enseignants (sans filtrage)</h3>
+        <button onclick="testAllEnseignants()">Tester /api/users/enseignant</button>
+        <div id="result-all" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 2: Enseignants filtrés pour l'étudiant ID 1 (John Doe - Groupe IIR10)</h3>
+        <button onclick="testFilteredEnseignants(1)">Tester /api/users/enseignant?etudiantId=1</button>
+        <div id="result-filtered-1" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 3: Enseignants filtrés pour l'étudiant ID 3 (Bob Johnson - Groupe IIR11)</h3>
+        <button onclick="testFilteredEnseignants(3)">Tester /api/users/enseignant?etudiantId=3</button>
+        <div id="result-filtered-3" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 4: Enseignants filtrés pour l'étudiant ID 5 (Charlie Brown - Groupe IIR12)</h3>
+        <button onclick="testFilteredEnseignants(5)">Tester /api/users/enseignant?etudiantId=5</button>
+        <div id="result-filtered-5" class="result"></div>
+    </div>
+
+    <script>
+        async function testAllEnseignants() {
+            const resultDiv = document.getElementById('result-all');
+            resultDiv.innerHTML = '🔄 Test en cours...';
+            
+            try {
+                const response = await fetch('/api/users/enseignant');
+                const enseignants = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        ✅ Succès! ${enseignants.length} enseignants trouvés:<br>
+                        ${enseignants.map(e => `- ${e.nom} ${e.prenom} (ID: ${e.id})`).join('<br>')}
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+            }
+        }
+        
+        async function testFilteredEnseignants(etudiantId) {
+            const resultDiv = document.getElementById(`result-filtered-${etudiantId}`);
+            resultDiv.innerHTML = '🔄 Test en cours...';
+            
+            try {
+                const response = await fetch(`/api/users/enseignant?etudiantId=${etudiantId}`);
+                const enseignants = await response.json();
+                
+                if (enseignants.length === 0) {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            ⚠️ Aucun enseignant trouvé pour l'étudiant ID ${etudiantId}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            ✅ Succès! ${enseignants.length} enseignant(s) trouvé(s) pour l'étudiant ID ${etudiantId}:<br>
+                            ${enseignants.map(e => `- ${e.nom} ${e.prenom} (ID: ${e.id})`).join('<br>')}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+            }
+        }
+        
+        // Test automatique au chargement
+        window.addEventListener('load', () => {
+            console.log('🚀 Tests de l\'API de messagerie chargés');
+        });
+    </script>
+</body>
+</html> 

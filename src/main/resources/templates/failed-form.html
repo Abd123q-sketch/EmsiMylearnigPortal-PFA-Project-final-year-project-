@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Erreur de Création</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-danger text-white text-center">
+                        <h3 class="mb-0"><i class="fas fa-times-circle me-2"></i> Erreur !</h3>
+                    </div>
+                    <div class="card-body text-center">
+                        <h4 class="card-title mb-4" th:text="${errorMessage}"></h4>
+                        <p class="card-text">La création de votre cours a échoué.</p>
+                        <hr>
+                        <p class="card-text">Veuillez réessayer ou vérifier les informations fournies.</p>
+                        <div class="d-grid gap-2 col-6 mx-auto">
+                            <a th:href="@{/creation/course}" class="btn btn-warning btn-lg">
+                                <i class="fas fa-redo me-2"></i> Réessayer la création du cours
+                            </a>
+                            <a th:href="@{/}" class="btn btn-info btn-lg">
+                                <i class="fas fa-home me-2"></i> Retour à l'accueil
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

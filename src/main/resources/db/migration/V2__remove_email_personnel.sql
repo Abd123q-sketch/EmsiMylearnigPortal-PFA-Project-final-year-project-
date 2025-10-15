@@ -1,0 +1,1 @@
+ALTER TABLE enseignant DROP COLUMN email_personnel; 

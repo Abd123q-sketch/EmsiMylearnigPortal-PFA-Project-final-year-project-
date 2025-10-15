@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${cours.titre + ' - EMSI Learning'}">Cours - EMSI Learning</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Video.js CSS -->
+    <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
+    <!-- Custom CSS -->
+    <link href="/css/course-player.css" rel="stylesheet" />
+</head>
+<body th:data-user-type="${userType}" th:data-user-id="${etudiant.id}">
+    <!-- Sidebar -->
+    <div class="course-sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-book me-2"></i>Titre du Cours :</h4>
+            <div class="course-title" th:text="${cours.titre}">Titre du cours</div>
+            <div class="course-subtitle">
+                <i class="fas fa-user-tie me-1"></i>
+                <span th:text="${cours.enseignant.nom + ' ' + cours.enseignant.prenom}">Professeur</span>
+            </div>
+        </div>
+        
+        <div class="modules-section">
+            <h5 class="modules-section-title">
+                <i class="fas fa-cubes me-2"></i>Liste des Modules :
+            </h5>
+            <ul class="modules-list">
+                <li th:each="module, iterStat : ${modules}" class="module-item">
+                    <a th:data-module-id="${module.id}"
+                       th:data-etat="'VALIDE'"
+                       th:class="${currentModule != null && currentModule.id == module.id ? 'module-link active' : 'module-link'}"
+                       class="module-link module-navigation">
+                        <div class="module-number" th:text="'Module ' + ${iterStat.count}">Module 1</div>
+                        <div class="module-title">
+                            <strong>Titre de Module :</strong>
+                            <span th:text="${module.titre}">Titre du module</span>
+                        </div>
+                        <div class="module-duration">
+                            <i class="fas fa-clock me-1"></i>
+                            <span th:if="${module.ressources != null && !module.ressources.isEmpty()}">
+                                <span th:text="${module.ressources.size()}">0</span> ressources
+                            </span>
+                            <span th:if="${module.quiz != null}">
+                                <span th:if="${module.ressources != null && !module.ressources.isEmpty()}"> • </span>
+                                Quiz disponible
+                            </span>
+                        </div>
+                    </a>
+                </li>
+                <!-- Bouton d'évaluation finale comme élément de navigation -->
+                <li th:if="${showEvaluationFinaleButton}" class="module-item">
+                    <a th:href="@{'/evaluation-finale/' + ${cours.id}}" class="module-link module-navigation btn btn-success" style="justify-content:center;">
+                        <div class="module-number"><i class="fas fa-star"></i></div>
+                        <div class="module-title">
+                            <strong>Évaluation Finale</strong>
+                        </div>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="course-header">
+        <div class="d-flex align-items-center gap-3">
+            <a href="/etudiant" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Retour au dashboard
+            </a>
+        </div>
+        
+        <div class="user-info">
+            <span style="display:flex;align-items:center;color:#198754;font-weight:600;font-size:1.05rem;">
+                <span style="width:12px;height:12px;background:#198754;border-radius:50%;display:inline-block;margin-right:6px;"></span>En ligne
+            </span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="course-main">
+        <!-- Fragment pour le contenu du module -->
+        <div class="module-content" th:if="${currentModule != null}" th:fragment="module-content">
+            <!-- Module Header with Navigation -->
+            <div class="module-header">
+                <h1 class="big-module-title">
+                    <i class="fas fa-cube me-2"></i>
+                    <strong>Titre de Module :</strong>
+                    <span th:text="${currentModule.titre}">Titre du module</span>
+                </h1>
+                <div class="module-navigation-controls">
+                    <button class="nav-btn prev-btn" th:disabled="${currentModule == modules[0]}">
+                        <i class="fas fa-chevron-left"></i>
+                        <span>Module Précédent</span>
+                    </button>
+                    <div class="module-title-section">
+                        <div class="module-progress">
+                            <span class="current-module" th:text="${modules.indexOf(currentModule) + 1}">1</span>
+                            <span class="separator">/</span>
+                            <span class="total-modules" th:text="${modules.size()}">4</span>
+                            <span class="modules-text">modules</span>
+                        </div>
+                    </div>
+                    <button class="nav-btn next-btn" th:disabled="${currentModule == modules[modules.size()-1]}">
+                        <span>Module Suivant</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <div th:if="${peutPasserEvaluationFinale}">
+                        <button class="btn btn-success ms-3" th:onclick="|window.location.href='/evaluation-finale/' + ${cours.id}|" type="button">
+                            <i class="fas fa-star"></i> Passer l'évaluation finale
+                        </button>
+                    </div>
+                    <div th:if="${!peutPasserEvaluationFinale}">
+                        <button class="btn btn-secondary ms-3" type="button" disabled>
+                            <i class="fas fa-lock"></i> Passer l'évaluation finale (verrouillé)
+                        </button>
+                        <div class="text-danger mt-2" style="font-size:0.95em;">Vous devez valider tous les modules/quiz avant d'accéder à l'évaluation finale.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Module Description -->
+            <div class="module-description" th:if="${currentModule.contenu != null && !currentModule.contenu.isEmpty()}">
+                <h3 class="section-title">
+                    <i class="fas fa-info-circle me-2"></i>Contenu du Module :
+                </h3>
+                <div class="description-content" th:utext="${currentModule.contenu}">
+                    Description du module
+                </div>
+            </div>
+
+            <!-- Videos Section -->
+            <div class="videos-section" th:if="${currentModule.ressources != null && !currentModule.ressources.isEmpty()}">
+                <h2 class="section-title">
+                    <i class="fas fa-play-circle me-2"></i>
+                    Vidéos du Module :
+                </h2>
+                
+                <div th:each="ressource, iterStat : ${currentModule.ressources}" 
+                     th:if="${ressource.type == 'video'}" 
+                     class="video-item">
+                    <div class="video-header">
+                        <h3 class="video-title">
+                            <i class="fas fa-video me-2"></i>
+                            <strong>Titre de la Vidéo :</strong>
+                            <span th:text="${ressource.nom}">Titre de la vidéo</span>
+                        </h3>
+                        <p class="video-description">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Vidéo <span th:text="${iterStat.count}">1</span> du module - 
+                            <span th:text="${ressource.nom}">Description de la vidéo</span>
+                        </p>
+                    </div>
+                    <div class="video-player-container">
+                        <video th:id="'video-' + ${ressource.id}"
+                               class="video-js vjs-default-skin vjs-big-play-centered"
+                               controls
+                               preload="metadata"
+                               width="100%"
+                               height="450"
+                               data-setup='{
+                                   "fluid": true,
+                                   "responsive": true,
+                                   "playbackRates": [0.5, 1, 1.25, 1.5, 2],
+                                   "controlBar": {
+                                       "children": [
+                                           "playToggle",
+                                           "volumePanel",
+                                           "currentTimeDisplay",
+                                           "timeDivider",
+                                           "durationDisplay",
+                                           "progressControl",
+                                           "playbackRateMenuButton",
+                                           "fullscreenToggle"
+                                       ]
+                                   }
+                               }'>
+                            <source th:src="${ressource.url}" type="video/mp4">
+                            <p class="vjs-no-js">
+                                Pour voir cette vidéo, veuillez activer JavaScript et considérer passer à un navigateur web qui 
+                                <a href="https://videojs.com/html5-video-support/" target="_blank">supporte la vidéo HTML5</a>.
+                            </p>
+                        </video>
+                        <div class="video-loading-overlay" th:id="'loading-' + ${ressource.id}">
+                            <div class="loading-spinner">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <p>Chargement de la vidéo...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Message si aucune vidéo -->
+                <div th:if="${currentModule.ressources == null or currentModule.ressources.isEmpty()}" class="no-videos-message">
+                    <div class="text-center py-5">
+                        <i class="fas fa-video-slash fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">Aucune vidéo disponible</h4>
+                        <p class="text-muted">Ce module ne contient pas encore de vidéos.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="comments-section">
+                <h3 class="section-title">
+                    <i class="fas fa-comments me-2"></i>
+                    Commentaires et Questions :
+                </h3>
+                <div class="comment-form">
+                    <textarea class="comment-textarea" placeholder="Partagez vos questions ou commentaires sur ce module..."></textarea>
+                    <button class="comment-submit mt-2">
+                        <i class="fas fa-paper-plane me-2"></i>
+                        Publier un commentaire
+                    </button>
+                </div>
+                <div class="comments-list">
+                    <!-- Les commentaires seront chargés dynamiquement ici -->
+                </div>
+            </div>
+
+            <!-- Quiz Section -->
+            <div class="quiz-section" th:if="${currentModule.quiz != null}">
+                <h3 class="section-title">
+                    <i class="fas fa-question-circle me-2"></i>
+                    Évaluation du Module :
+                </h3>
+                <a th:href="@{'/quiz/' + ${currentModule.quiz.id}}" 
+                   class="quiz-button">
+                    <i class="fas fa-question-circle me-2"></i>
+                    Commencer le quiz du module
+                </a>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" th:if="${currentModule == null}">
+            <i class="fas fa-book-open"></i>
+            <h3>Aucun module sélectionné</h3>
+            <p>Sélectionnez un module dans la barre latérale pour commencer votre apprentissage.</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+    <script src="/js/course-player.js"></script>
+</body>
+</html> 

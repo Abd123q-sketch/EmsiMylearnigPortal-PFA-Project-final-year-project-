@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Professeur</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Messaging CSS -->
+    <link rel="stylesheet" th:href="@{/css/messaging.css}">
+
+    <!-- Dashboard Button Fixes CSS -->
+    <link rel="stylesheet" th:href="@{/css/dashboard-fixes.css}">
+
+    <style>
+        :root {
+            --primary-color: #146c43; /* Couleur primaire EMSI */
+            --secondary-color: #198754; /* Couleur secondaire EMSI */
+            --accent-color: #20c997;
+            --text-color: #343a40; /* Légèrement plus foncé pour un meilleur contraste */
+            --light-bg: #f0f2f5; /* Fond gris très clair */
+            --white: #ffffff;
+            --shadow: 0 2px 4px rgba(0, 0, 0, 0.08); /* Ajustement de l'ombre */
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            font-size: 0.875rem; /* Taille de police générale ajustée */
+        }
+
+        .sidebar {
+            width: 250px; /* Largeur ajustée */
+            height: 100vh;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            position: fixed;
+            padding: 20px; /* Padding ajusté */
+            color: var(--white);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .sidebar h5 {
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 30px; /* Marge ajustée */
+            font-size: 1.2rem; /* Taille de police ajustée */
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar a {
+            color: var(--white);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            margin: 8px 0; /* Marge ajustée */
+            padding: 10px 12px; /* Padding ajusté */
+            border-radius: 6px; /* Border-radius ajusté */
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.9rem; /* Taille de police ajustée */
+        }
+
+        .sidebar a i {
+            margin-right: 10px; /* Marge ajustée */
+            font-size: 1rem; /* Taille de police ajustée */
+            width: 20px; /* Largeur ajustée */
+            text-align: center;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateX(2px); /* Translation ajustée */
+        }
+
+        .main {
+            margin-left: 250px; /* Marge ajustée pour correspondre à la largeur de la sidebar */
+            padding: 20px; /* Padding ajusté */
+            transition: var(--transition);
+        }
+
+        .navbar {
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            padding: 12px 20px; /* Padding ajusté */
+            margin-bottom: 20px; /* Marge ajustée */
+            border-radius: 10px; /* Border-radius ajusté */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h4 {
+            margin: 0;
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1rem; /* Taille de police ajustée */
+        }
+        .stat-card {
+            border-radius: 12px;
+            padding: 25px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-card .info h5 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        .stat-card .info p {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .stat-card .icon i {
+            font-size: 3rem;
+            opacity: 0.8;
+        }
+        .bg-etudiants { background-color: #d4e7ff; color: #0d6efd; }
+        .bg-enseignants { background-color: #d5f5e3; color: #198754; }
+        .bg-groupes { background-color: #cff4fc; color: #0dcaf0; }
+        .bg-cours { background-color: #fff3cd; color: #ffc107; }
+         .welcome-section .card {
+            background: linear-gradient(135deg, #5a4ee4 0%, #8176f6 100%); /* Couleurs inspirées de l'image */
+            border: none;
+            border-radius: 10px; /* Border-radius ajusté */
+            padding: 8px 20px; /* Réduction supplémentaire du padding vertical */
+            color: var(--white);
+        }
+
+        .welcome-section h3 {
+            font-weight: 600;
+            margin-bottom: 5px; /* Réduction de la marge */
+            font-size: 1.4rem; /* Taille de police ajustée */
+        }
+
+         .welcome-section img {
+             max-height: 200px; /* Augmenté significativement */
+             width: auto; /* Maintenir l'aspect ratio */
+         }
+
+        .card {
+            border: none;
+            border-radius: 10px; /* Border-radius ajusté */
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-2px); /* Translation ajustée */
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.95rem; /* Taille de police ajustée */
+        }
+
+        .table-container {
+            background: var(--white);
+            border-radius: 8px; /* Border-radius ajusté */
+            box-shadow: var(--shadow);
+            padding: 15px; /* Padding ajusté */
+            margin-bottom: 20px; /* Marge ajustée */
+        }
+
+        .table-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px; /* Marge ajustée */
+            padding-bottom: 8px; /* Padding ajusté */
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .table-title h4 {
+            color: #343a40;
+            font-weight: 600;
+            margin: 0;
+            font-size: 1.05rem; /* Taille de police ajustée */
+        }
+
+        .table {
+            width: 100%;
+            margin-bottom: 0;
+            font-size: 0.875rem; /* Taille de police ajustée */
+        }
+
+        .table th,
+        .table td {
+             vertical-align: middle;
+             padding: 8px 10px; /* Padding ajusté */
+        }
+
+         .table thead th {
+            background-color: #e9ecef;
+            color: #495057;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+         }
+
+        .table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .table tbody tr:hover {
+            background-color: #e9ecef;
+        }
+
+        .status-badge {
+            padding: .2em .4em; /* Padding ajusté */
+            border-radius: .2rem; /* Border-radius ajusté */
+            font-size: .7em; /* Taille de police ajustée */
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .status-badge.active {
+            background-color: #0d6efd;
+        }
+
+        .status-badge.opened {
+            background-color: #ffc107;
+        }
+
+        .status-badge.completed {
+            background-color: #198754;
+        }
+
+         .top-students .list-group-item {
+             display: flex;
+             align-items: center;
+             justify-content: space-between;
+             padding: 8px 12px; /* Padding ajusté */
+             border: none;
+             border-bottom: 1px solid #e9ecef;
+         }
+
+         .top-students .list-group-item:last-child {
+             border-bottom: none;
+         }
+
+         .top-students .student-info {
+             display: flex;
+             align-items: center;
+         }
+
+         .top-students .student-info img {
+             width: 30px; /* Taille de l'image ajustée */
+             height: 30px; /* Taille de l'image ajustée */
+             border-radius: 50%;
+             margin-right: 10px; /* Marge ajustée */
+         }
+
+         .top-students .score {
+             font-weight: 600;
+             color: var(--primary-color);
+             font-size: 0.875rem; /* Taille de police ajustée */
+         }
+
+        .groups .card-body {
+            display: flex;
+            align-items: center;
+            padding: 10px; /* Padding ajusté */
+        }
+
+        .groups .card-body img {
+            width: 45px; /* Taille de l'image ajustée */
+            height: 45px; /* Taille de l'image ajustée */
+            border-radius: 6px; /* Border-radius ajusté */
+            margin-right: 10px; /* Marge ajustée */
+        }
+
+         .timeline .list-group-item {
+             border: none;
+             border-left: 2px solid var(--primary-color);
+             padding: 10px 15px; /* Padding ajusté */
+             margin-bottom: 10px; /* Marge ajustée */
+         }
+
+         .timeline .list-group-item h6 {
+             margin-bottom: 3px; /* Marge ajustée */
+             color: var(--primary-color);
+             font-weight: 600;
+             font-size: 0.9rem; /* Taille de police ajustée */
+         }
+
+         .timeline .list-group-item small {
+             color: #6c757d;
+             font-size: 0.75rem; /* Taille de police ajustée */
+         }
+
+        .create-class-card {
+            background: linear-gradient(135deg, #5a4ee4 0%, #8176f6 100%);
+            color: white;
+            text-align: center;
+            padding: 20px; /* Padding ajusté */
+            border-radius: 10px; /* Border-radius ajusté */
+        }
+
+        .create-class-card i {
+            font-size: 2rem; /* Taille de l'icône ajustée */
+            margin-bottom: 10px; /* Marge ajustée */
+        }
+
+        .create-class-card h5 {
+            font-weight: 600;
+            margin-bottom: 15px; /* Marge ajustée */
+            font-size: 1rem; /* Taille de police ajustée */
+        }
+
+        .create-class-card .btn {
+            background-color: var(--white);
+            color: #5a4ee4;
+            font-weight: 600;
+            border: none;
+            padding: 8px 20px; /* Padding ajusté */
+            border-radius: 6px; /* Border-radius ajusté */
+            transition: var(--transition);
+        }
+
+         .create-class-card .btn:hover {
+             background-color: #e9ecef;
+         }
+
+        /* Styles pour les avatars pour les rendre plus visibles */
+         .table img, .top-students img, .groups img, .card-body img {
+             background-color: #ccc; /* Couleur de fond grise pour visibilité */
+             border: 1px solid #999; /* Bordure pour délimiter */
+             box-sizing: content-box; /* S'assurer que padding/border n'affecte pas la taille */
+         }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                z-index: 1000;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 15px; /* Padding ajusté */
+            }
+
+            .navbar {
+                padding: 10px 15px; /* Padding ajusté */
+            }
+        }
+
+        .stats-card {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+        .stats-icon {
+            font-size: 2rem;
+            padding: 15px;
+            border-radius: 50%;
+            margin-right: 20px;
+            color: var(--white);
+        }
+        .stats-info h5 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .stats-info p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        .stat-card-enhanced {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        .stat-card-enhanced:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        .stat-card-enhanced .stat-info {
+            position: relative;
+            z-index: 2;
+        }
+        .stat-card-enhanced .stat-info h5 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.85);
+        }
+        .stat-card-enhanced .stat-info p {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--white);
+            margin: 0;
+        }
+        .stat-card-enhanced .stat-icon {
+            position: absolute;
+            right: 15px;
+            bottom: 15px;
+            font-size: 4rem;
+            opacity: 0.2;
+            z-index: 1;
+            transform: rotate(-15deg);
+            transition: all 0.3s ease;
+        }
+        .stat-card-enhanced:hover .stat-icon {
+            transform: rotate(0deg) scale(1.1);
+        }
+        .bg-gradient-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .bg-gradient-2 { background: linear-gradient(135deg, #2af598 0%, #009efd 100%); }
+        .bg-gradient-3 { background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); }
+        .bg-gradient-4 { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+        /* Profil enseignant avancé */
+        #profile-content {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #e9f0fb 100%);
+        }
+        .profile-card {
+            max-width: 420px;
+            margin: 0 auto;
+            border-radius: 2rem;
+            box-shadow: 0 8px 40px rgba(40,167,69,0.10), 0 1.5px 8px rgba(0,0,0,0.04);
+            background: #fff;
+            padding: 2.5rem 2rem 2rem 2rem;
+            position: relative;
+        }
+        .profile-avatar-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: -90px;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+        .profile-avatar-bg {
+            width: 140px;
+            height: 140px;
+            background: linear-gradient(135deg, #e0eaff 0%, #c8f0e0 100%);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            box-shadow: 0 4px 24px rgba(54,162,235,0.10);
+        }
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #198754;
+            box-shadow: 0 4px 24px rgba(25,135,84,0.15), 0 1.5px 8px rgba(0,0,0,0.04);
+            background: #fff;
+            position: relative;
+            z-index: 2;
+        }
+        .profile-badge {
+            font-size: 1rem;
+            padding: 0.4em 1.2em;
+            border-radius: 1em;
+            font-weight: 600;
+            background: #198754;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+        .profile-info-row {
+            margin-bottom: 1.5rem;
+        }
+        .profile-info-box {
+            background: #f6f8fa;
+            border-radius: 1rem;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        .profile-info-box i {
+            font-size: 1.3rem;
+            margin-right: 0.7rem;
+            color: #0d6efd;
+        }
+        .profile-edit-btn {
+            border-radius: 2em;
+            padding: 0.7em 2.2em;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 2px solid #198754;
+            color: #198754;
+            background: #fff;
+            transition: all 0.2s;
+            margin-top: 1.2rem;
+        }
+        .profile-edit-btn:hover {
+            background: #198754;
+            color: #fff;
+            box-shadow: 0 2px 12px rgba(25,135,84,0.10);
+        }
+        @media (max-width: 600px) {
+            .profile-card {
+                padding: 1.2rem 0.5rem 1.5rem 0.5rem;
+            }
+            #profile-content {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body th:data-user-type="${userType}" th:data-user-id="${userId}">
+<!-- Sidebar -->
+<div class="sidebar">
+    <h5><i class="fas fa-graduation-cap me-2"></i>EMSI Professeur</h5>
+    <a href="#" class="active">
+        <i class="fas fa-home"></i> Dashboard
+    </a>
+    <a href="#" id="mes-cours-link">
+        <i class="fas fa-book"></i> Mes Cours
+    </a>
+    <a href="#" id="attendance-link">
+        <i class="fas fa-clipboard-list"></i> Feuille d'appel
+    </a>
+    <a href="/creation/course">
+        <i class="fas fa-plus"></i> Nouveau Cours
+    </a>
+    <a href="/video-session/list">
+        <i class="fas fa-video"></i> Sessions vidéo
+    </a>
+    <a href="#" id="messagerie-tab">
+        <i class="fas fa-envelope"></i> Messagerie
+    </a>
+    <a href="/enseigant/tests">
+        <i class="fas fa-file-alt"></i> Tous les tests soumis
+    </a>
+    <a href="#">
+        <i class="fas fa-cog"></i> Paramètres
+    </a>
+    <a href="/logout">
+        <i class="fas fa-sign-out-alt"></i> Déconnexion
+    </a>
+</div>
+
+<!-- Main content -->
+<div class="main">
+    <!-- Navbar -->
+    <div class="navbar">
+        <h4><i class="fas fa-tachometer-alt me-2"></i>Tableau de bord</h4>
+        <div class="d-flex align-items-center">
+            <i class="fas fa-bell me-3"></i>
+            <span th:text="${professeur.prenom} + ' ' + ${professeur.nom}">Nom Professeur</span>
+            <span class="ms-2 me-2" style="color: #28a745;">●</span>
+            <span>En ligne</span>
+        </div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div id="dashboard-content">
+        <!-- Welcome Message -->
+        <div class="welcome-section mb-4">
+            <div class="container-fluid">
+                <div class="row mb-4 g-4">
+                    <div class="col-md-3">
+                        <div class="stat-card-enhanced bg-gradient-1">
+                            <div class="stat-info">
+                                <h5 class="text-white">Total Étudiants (tous groupes)</h5>
+                                <p th:text="${totalStudents}">0</p>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card-enhanced bg-gradient-2">
+                            <div class="stat-info">
+                                <h5 class="text-white">Your Courses</h5>
+                                <p th:text="${totalCourses}">0</p>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card-enhanced bg-gradient-3">
+                            <div class="stat-info">
+                                <h5 class="text-white">Average Grade</h5>
+                                <p th:text="${T(java.lang.String).format('%.2f', averageGrade)}">0.00</p>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-pencil-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card-enhanced bg-gradient-4">
+                            <div class="stat-info">
+                                <h5 class="text-white">Uncorrected Tests</h5>
+                                <p th:text="${uncorrectedSubmissions}">0</p>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                         </div>
+                     </div>
+                     </div>
+                </div>
+
+                <!-- Section des cours de l'enseignant -->
+                <div id="teacher-courses-section">
+                    <!-- Contenu chargé via AJAX -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Début encapsulation dynamique -->
+        <div id="prof-tables-content">
+        
+        <div class="row">
+            <!-- Left Column -->
+            <div class="col-md-7">
+                <div class="card mb-4">
+                    <div class="card-header table-title">
+                        <h4 class="card-title"><i class="fas fa-chart-bar me-2"></i>Taux de Réussite par Cours et Groupe</h4>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="successRateChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Top Students Section -->
+                <!-- (Removed as requested) -->
+
+                <!-- Groups Section -->
+                <!-- (Removed as requested) -->
+
+            </div>
+
+            <!-- Right Column -->
+            <div class="col-md-5">
+                 <!-- Teacher Info Card (Optional, based on image) -->
+                 <div class="card mb-4 text-center">
+                     <div class="card-body">
+                         <h5 class="card-title" th:text="${professeur.prenom} + ' ' + ${professeur.nom}"></h5>
+                         <p class="card-text text-muted" th:text="${professeur.profession}"></p>
+                     </div>
+                 </div>
+                 <!-- Motivational Quote Card (correct placement) -->
+                 <div class="card mb-4 text-center" style="background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); border: none;">
+                     <div class="card-body">
+                         <blockquote class="blockquote mb-0">
+                             <p style="font-size:1.2rem; font-style:italic; color:#146c43;">"L'éducation est l'arme la plus puissante qu'on puisse utiliser pour changer le monde."</p>
+                             <footer class="blockquote-footer mt-2">Nelson Mandela</footer>
+                         </blockquote>
+                     </div>
+                 </div>
+            </div>
+        </div>
+        <!-- Fin encapsulation dynamique -->
+        </div>
+    </div>
+
+    <!-- Profil Enseignant avancé -->
+    <div id="profile-content" style="display: none;">
+        <div class="profile-card text-center">
+            <div class="profile-avatar-wrapper">
+                <div class="profile-avatar-bg"></div>
+                <img th:src="@{/image/welcome.png}" alt="Avatar" class="profile-avatar">
+            </div>
+            <h3 class="fw-bold mb-1" th:text="${professeur.prenom} + ' ' + ${professeur.nom}"></h3>
+            <div class="profile-badge">Enseignant</div>
+            <p class="text-muted mb-3" th:text="${professeur.profession}"></p>
+            <div class="profile-info-row row justify-content-center">
+                <div class="col-12 col-md-6">
+                    <div class="profile-info-box mb-2">
+                        <i class="fas fa-envelope"></i>
+                        <span th:text="${professeur.email}"></span>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="profile-info-box mb-2">
+                        <i class="fas fa-phone"></i>
+                        <span th:text="${professeur.tel}"></span>
+                    </div>
+                </div>
+            </div>
+            <button class="profile-edit-btn"><i class="fas fa-user-edit me-2"></i>Modifier le profil</button>
+        </div>
+    </div>
+
+    <!-- Messaging Section -->
+    <div id="messaging-content" style="display: none;">
+        <div class="messaging-container">
+            <div class="messaging-header">
+                <h3><i class="fas fa-envelope me-2"></i>Messagerie Interne</h3>
+                <button class="new-message-btn" id="new-message-btn">
+                    <i class="fas fa-plus"></i> Nouveau message
+                </button>
+            </div>
+            
+            <div class="messaging-tabs">
+                <button class="messaging-tab active" id="inbox-tab">
+                    <i class="fas fa-inbox me-2"></i>Boîte de réception
+                </button>
+                <button class="messaging-tab" id="sent-tab">
+                    <i class="fas fa-paper-plane me-2"></i>Messages envoyés
+                </button>
+            </div>
+            
+            <div class="messaging-content">
+                <div class="messaging-toolbar">
+                    <div class="messaging-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Rechercher dans les messages...">
+                    </div>
+                </div>
+                
+                <div class="messages-list">
+                    <div id="inbox-list"></div>
+                    <div id="sent-list" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Section (hidden by default) -->
+    <div id="attendance-section" style="display:none;">
+        <div class="container-fluid">
+            <div class="row mb-3">
+                <div class="col-12">
+                    <h3><i class="fas fa-clipboard-list me-2"></i>Feuille de Présence</h3>
+                    <div id="attendance-group-select" class="mb-3"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <form id="attendance-form">
+                        <div class="table-responsive">
+                            <table class="table table-bordered align-middle" id="attendance-table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width:40px;">#</th>
+                                        <th>First Name</th>
+                                        <th>Last Name</th>
+                                        <th>Signed</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Rows will be injected by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="submit" class="btn btn-success" id="submit-attendance-btn">
+                                <i class="fas fa-paper-plane me-2"></i>Envoyer la feuille de présence
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="reset-attendance-btn">Réinitialiser</button>
+                        </div>
+                    </form>
+                    <div id="attendance-success" class="alert alert-success mt-3" style="display:none;"></div>
+                    <div id="attendance-error" class="alert alert-danger mt-3" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Message Detail Modal -->
+<div id="message-detail-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4>Détails du message</h4>
+            <button type="button" class="btn-close close-modal"></button>
+        </div>
+        <div class="modal-body">
+            <div id="message-detail-content"></div>
+        </div>
+    </div>
+</div>
+
+<!-- New Message Modal -->
+<div id="new-message-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4>Nouveau message</h4>
+            <button type="button" class="btn-close close-modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="new-message-form">
+                <div class="form-group">
+                    <label for="receiver-type">Destinataire (Type)</label>
+                    <select class="form-control" id="receiver-type" name="receiverType" required>
+                        <option value="">Sélectionner un type</option>
+                        <option value="Etudiant">Étudiant</option>
+                        <option value="Admin">Administrateur</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="receiver-id">Destinataire</label>
+                    <select class="form-control" id="receiver-id" name="receiverId" required>
+                        <option value="">Sélectionner un destinataire</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="message-subject">Sujet</label>
+                    <input type="text" class="form-control" id="message-subject" name="subject" required>
+                </div>
+                <div class="form-group">
+                    <label for="message-content">Message</label>
+                    <textarea class="form-control" id="message-content" name="content" required></textarea>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-secondary close-modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" id="send-message-btn">
+                        <i class="fas fa-paper-plane me-2"></i>Envoyer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Messaging JS -->
+<script th:src="@{/js/messaging.js}"></script>
+
+<!-- Diagnostic JS -->
+<script th:src="@{/js/diagnostic.js}"></script>
+
+<script>
+// Toggle between dashboard, messaging, and profile
+const dashboardTab = document.querySelector('.sidebar a[href="#"]');
+const messagerieTab = document.getElementById('messagerie-tab');
+const parametresTab = Array.from(document.querySelectorAll('.sidebar a')).find(a => a.textContent.includes('Paramètres'));
+
+function showSection(sectionId) {
+    document.getElementById('dashboard-content').style.display = 'none';
+    document.getElementById('messaging-content').style.display = 'none';
+    document.getElementById('profile-content').style.display = 'none';
+    document.getElementById('attendance-section').style.display = 'none';
+    document.getElementById(sectionId).style.display = 'block';
+}
+
+if (dashboardTab) {
+    dashboardTab.addEventListener('click', function(e) {
+        e.preventDefault();
+        showSection('dashboard-content');
+        document.querySelector('.navbar h4').innerHTML = '<i class="fas fa-tachometer-alt me-2"></i>Tableau de bord';
+    });
+}
+if (messagerieTab) {
+    messagerieTab.addEventListener('click', function(e) {
+        e.preventDefault();
+        showSection('messaging-content');
+        document.querySelector('.navbar h4').innerHTML = '<i class="fas fa-envelope me-2"></i>Messagerie';
+    });
+}
+if (parametresTab) {
+    parametresTab.addEventListener('click', function(e) {
+        e.preventDefault();
+        showSection('profile-content');
+        document.querySelector('.navbar h4').innerHTML = '<i class="fas fa-user-cog me-2"></i>Profil Enseignant';
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    var mesCoursLink = document.getElementById('mes-cours-link');
+    if(mesCoursLink) {
+        mesCoursLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showSection('dashboard-content');
+            loadCours();
+            document.querySelector('.navbar h4').innerHTML = '<i class="fas fa-book me-2"></i>Mes Cours';
+        });
+    }
+
+    // Fetch and render success rate chart
+    fetch('/enseignant/statistiques/taux-reussite')
+        .then(response => response.json())
+        .then(data => {
+            if (data.labels && data.labels.length > 0) {
+                const ctx = document.getElementById('successRateChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            title: {
+                                display: true,
+                                text: 'Comparaison des notes moyennes par groupe'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Note Moyenne (/20)'
+                                }
+                            },
+                            x: {
+                                barPercentage: 0.5,
+                                categoryPercentage: 0.5
+                            }
+                        }
+                    }
+                });
+            } else {
+                // Optional: display a message if no data is available
+                const chartContainer = document.getElementById('successRateChart').parentElement;
+                chartContainer.innerHTML = '<p class="text-center text-muted mt-3">Aucune donnée de réussite à afficher pour le moment.</p>';
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching chart data:', error);
+            const chartContainer = document.getElementById('successRateChart').parentElement;
+            chartContainer.innerHTML = '<p class="text-center text-danger mt-3">Erreur lors du chargement du graphique.</p>';
+        });
+});
+
+function loadCours() {
+    fetch('/professeur/cours/fragment')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('prof-tables-content').innerHTML = html;
+        });
+}
+
+function loadEtudiants(coursId) {
+    fetch('/professeur/cours/' + coursId + '/etudiants/fragment')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('prof-tables-content').innerHTML = html;
+        });
+}
+
+function loadModules(coursId, etudiantId) {
+    fetch('/professeur/cours/' + coursId + '/etudiant/' + etudiantId + '/modules/fragment')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('prof-tables-content').innerHTML = html;
+        });
+}
+
+// Fonction pour corriger une évaluation finale
+function corrigerEvaluation(soumissionId) {
+    // Rediriger vers la page de correction
+    window.location.href = '/enseigant/soumission/' + soumissionId + '/corriger';
+}
+
+// Fonction pour voir une correction déjà effectuée
+function voirCorrection(soumissionId) {
+    // Rediriger vers la page de correction pour voir les détails
+    window.location.href = '/enseigant/soumission/' + soumissionId + '/corriger';
+}
+
+// Attendance feature logic
+const attendanceSection = document.getElementById('attendance-section');
+const dashboardContent = document.getElementById('dashboard-content');
+const attendanceGroupSelect = document.getElementById('attendance-group-select');
+const attendanceTableBody = document.querySelector('#attendance-table tbody');
+const attendanceForm = document.getElementById('attendance-form');
+const attendanceSuccess = document.getElementById('attendance-success');
+const attendanceError = document.getElementById('attendance-error');
+const resetAttendanceBtn = document.getElementById('reset-attendance-btn');
+let selectedGroupId = null;
+let studentsList = [];
+let enseignantId = document.body.dataset.userId;
+
+// Add event to sidebar 'Mes Classes' button
+const mesClassesBtn = Array.from(document.querySelectorAll('.sidebar a')).find(a => a.textContent.includes('Mes Classes'));
+if (mesClassesBtn) {
+    mesClassesBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        showSection('attendance-section');
+        loadGroups();
+        document.querySelector('.navbar h4').innerHTML = '<i class="fas fa-chalkboard me-2"></i>Mes Classes - Feuille de Présence';
+    });
+}
+
+function loadGroups() {
+    attendanceGroupSelect.innerHTML = '<span>Chargement des groupes...</span>';
+    fetch(`/attendance/groups/${enseignantId}`)
+        .then(res => res.json())
+        .then(groups => {
+            if (!groups.length) {
+                attendanceGroupSelect.innerHTML = '<span class="text-danger">Aucun groupe trouvé.</span>';
+                attendanceTableBody.innerHTML = '';
+                return;
+            }
+            let html = '<label for="group-select">Sélectionner un groupe :</label> ';
+            html += '<select id="group-select" class="form-select w-auto d-inline-block ms-2">';
+            html += '<option value="">-- Choisir --</option>';
+            groups.forEach(g => {
+                html += `<option value="${g.id}">${g.groupe}</option>`;
+            });
+            html += '</select>';
+            attendanceGroupSelect.innerHTML = html;
+            document.getElementById('group-select').addEventListener('change', function() {
+                selectedGroupId = this.value;
+                if (selectedGroupId) loadStudents(selectedGroupId);
+                else attendanceTableBody.innerHTML = '';
+            });
+        })
+        .catch(() => {
+            attendanceGroupSelect.innerHTML = '<span class="text-danger">Erreur lors du chargement des groupes.</span>';
+        });
+}
+
+function loadStudents(groupId) {
+    attendanceTableBody.innerHTML = '<tr><td colspan="4">Chargement des étudiants...</td></tr>';
+    fetch(`/attendance/students/${groupId}`)
+        .then(res => res.json())
+        .then(students => {
+            studentsList = students;
+            renderAttendanceTable(students);
+        })
+        .catch(() => {
+            attendanceTableBody.innerHTML = '<tr><td colspan="4" class="text-danger">Erreur lors du chargement des étudiants.</td></tr>';
+        });
+}
+
+function renderAttendanceTable(students) {
+    let rows = '';
+    for (let i = 0; i < 22; i++) {
+        if (i < students.length) {
+            const etu = students[i];
+            rows += `<tr>
+                <td>${i + 1}</td>
+                <td>${etu.prenom}</td>
+                <td>${etu.nom}</td>
+                <td class="text-center">
+                    <input type="checkbox" class="form-check-input" name="present_${etu.id}" id="present_${etu.id}" checked>
+                </td>
+            </tr>`;
+        } else {
+            rows += `<tr>
+                <td>${i + 1}</td><td></td><td></td><td></td>
+            </tr>`;
+        }
+    }
+    attendanceTableBody.innerHTML = rows;
+}
+
+attendanceForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!selectedGroupId) {
+        attendanceError.textContent = 'Veuillez sélectionner un groupe.';
+        attendanceError.style.display = 'block';
+        return;
+    }
+    const attendanceMap = {};
+    studentsList.forEach(etu => {
+        attendanceMap[etu.id] = document.getElementById('present_' + etu.id).checked;
+    });
+    attendanceSuccess.style.display = 'none';
+    attendanceError.style.display = 'none';
+    document.getElementById('submit-attendance-btn').disabled = true;
+    fetch(`/attendance/submit?enseignantId=${enseignantId}&groupeId=${selectedGroupId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(attendanceMap)
+    })
+    .then(res => res.ok ? res.text() : Promise.reject(res))
+    .then(msg => {
+        attendanceSuccess.textContent = 'Feuille de présence envoyée à l\'administrateur.';
+        attendanceSuccess.style.display = 'block';
+        attendanceError.style.display = 'none';
+        renderAttendanceTable(studentsList); // Reset checkboxes
+    })
+    .catch(async err => {
+        let msg = 'Erreur lors de l\'envoi.';
+        if (err.text) msg = await err.text();
+        attendanceError.textContent = msg;
+        attendanceError.style.display = 'block';
+    })
+    .finally(() => {
+        document.getElementById('submit-attendance-btn').disabled = false;
+    });
+});
+
+resetAttendanceBtn.addEventListener('click', function() {
+    if (studentsList.length) renderAttendanceTable(studentsList);
+    attendanceSuccess.style.display = 'none';
+    attendanceError.style.display = 'none';
+});
+
+// Add new Feuille d'appel button logic
+const attendanceLink = document.getElementById('attendance-link');
+if(attendanceLink) {
+    attendanceLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        showSection('attendance-section');
+        loadGroups();
+        document.querySelector('.navbar h4').innerHTML = '<i class="fas fa-clipboard-list me-2"></i>Feuille d\'appel';
+    });
+}
+</script>
+
+</body>
+</html>

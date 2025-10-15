@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:temporals="http://www.thymeleaf.org/extras/temporals">
+<head>
+    <meta charset="UTF-8">
+    <title>Évaluation Finale</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f4f6fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .main-card {
+            background: #fff;
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 40px rgba(40,167,69,0.10);
+            padding: 3.5rem 3rem 3rem 3rem;
+            max-width: 850px;
+            margin: 3.5rem auto;
+        }
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2.5rem;
+        }
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #218838;
+            margin: 0;
+            letter-spacing: -1px;
+        }
+        .back-btn {
+            color: #28a745;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .back-btn:hover {
+            color: #218838;
+            text-decoration: underline;
+        }
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #28a745;
+            margin-bottom: 0.7rem;
+            margin-top: 2.2rem;
+        }
+        .file-block {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            background: #eafaf1;
+            border-radius: 1rem;
+            padding: 1.2rem 2rem;
+            margin-bottom: 2rem;
+        }
+        .file-block i {
+            color: #28a745;
+            font-size: 2rem;
+        }
+        .file-name {
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+            font-size: 1.15rem;
+            word-break: break-all;
+        }
+        .download-btn {
+            background: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 0.7rem;
+            padding: 0.7rem 1.7rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: background 0.2s;
+        }
+        .download-btn:hover {
+            background: #218838;
+        }
+        .instructions-list {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 2.2rem;
+        }
+        .instructions-list li {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.7rem;
+            color: #444;
+            font-size: 1.13rem;
+        }
+        .instructions-list i {
+            color: #28a745;
+            font-size: 1.25rem;
+        }
+        .submit-section {
+            margin-top: 2.5rem;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+        .form-control {
+            border-radius: 0.7rem;
+            padding: 1rem 1.2rem;
+            font-size: 1.1rem;
+        }
+        .submit-btn {
+            width: 100%;
+            background: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 0.7rem;
+            padding: 1rem 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-top: 1.2rem;
+            transition: background 0.2s;
+            box-shadow: 0 2px 8px rgba(40,167,69,0.08);
+        }
+        .submit-btn:hover {
+            background: #218838;
+        }
+        .alert-success, .alert-danger {
+            border-radius: 1rem;
+            font-weight: 600;
+            margin-top: 2rem;
+            font-size: 1.1rem;
+        }
+        @media (max-width: 900px) {
+            .main-card {
+                padding: 1.5rem 0.5rem;
+            }
+            .header-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-card">
+        <div th:if="${successMessage}" class="alert alert-success" style="font-size:1.1rem;">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger" style="font-size:1.1rem;">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <span th:text="${errorMessage}"></span>
+        </div>
+        <div class="header-bar">
+            <button class="back-btn" onclick="window.history.back()"><i class="fas fa-arrow-left"></i> Retour</button>
+            <span class="header-title">Évaluation Finale</span>
+            <span></span>
+        </div>
+        <h2 class="mb-4" th:if="${evaluation != null}" th:text="${evaluation.titre}" style="font-size:2rem;font-weight:700;color:#222;">Titre de l'évaluation</h2>
+        <h2 class="mb-4" th:if="${evaluation == null}" style="font-size:2rem;font-weight:700;color:#222;">Aucune évaluation finale trouvée</h2>
+        <!-- Bloc fichier énoncé -->
+        <div class="section-title"><i class="fas fa-file-pdf me-2"></i>Fichier énoncé</div>
+        <div class="file-block" th:if="${evaluation != null and evaluation.lien_telechargement != null}">
+            <i class="fas fa-file-pdf"></i>
+            <span class="file-name" th:if="${evaluation != null and evaluation.lien_telechargement != null}" th:text="${#strings.substring(evaluation.lien_telechargement, evaluation.lien_telechargement.lastIndexOf('/') + 1)}">Nom du fichier</span>
+            <a th:if="${evaluation != null and evaluation.lien_telechargement != null}" th:href="${evaluation.lien_telechargement}" target="_blank" class="download-btn">
+                <i class="fas fa-download"></i> Télécharger
+            </a>
+        </div>
+        <div th:if="${evaluation == null or evaluation.lien_telechargement == null}" class="text-danger mb-3">Aucun fichier énoncé disponible.</div>
+        <!-- Bloc consignes -->
+        <div class="section-title"><i class="fas fa-info-circle me-2"></i>Consignes</div>
+        <ul class="instructions-list">
+            <li><i class="fas fa-file-alt"></i> <span th:text="${evaluation.description}">Consignes de l'évaluation...</span></li>
+            <li><i class="fas fa-file-upload"></i> Votre soumission doit être un fichier <b>PDF, DOC ou DOCX</b>.</li>
+            <li><i class="fas fa-user"></i> Le nom du fichier doit contenir votre nom, prénom et groupe.</li>
+            <li><i class="fas fa-check-circle"></i> Une seule soumission est autorisée par étudiant.</li>
+            <li><i class="fas fa-hourglass-half"></i> Après soumission, attendez la confirmation de l'enseignant.</li>
+        </ul>
+        <!-- Bloc soumission -->
+        <div class="submit-section">
+            <div th:if="${soumission == null}">
+                <form th:action="@{/course-learning/evaluation-finale/soumettre}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="evaluationId" th:value="${evaluation.id}" />
+                    <div class="mb-3">
+                        <label for="fichier" class="form-label">Votre fichier de soumission <span class="text-danger">*</span></label>
+                        <input type="file" class="form-control" id="fichier" name="fichier" accept=".pdf,.doc,.docx" required />
+                    </div>
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <i class="fas fa-paper-plane me-2"></i>Soumettre mon évaluation finale
+                    </button>
+                </form>
+            </div>
+            <div th:if="${soumission != null}">
+                <!-- Affichage de l'état de correction -->
+                <div class="alert" th:classappend="${soumission.etatCorrection == 'EN_ATTENTE_CORRECTION' ? 'alert-warning' : (soumission.etatCorrection == 'CORRIGE' ? 'alert-success' : 'alert-danger')}">
+                    <div class="d-flex align-items-center mb-2">
+                        <i th:class="${soumission.etatCorrection == 'EN_ATTENTE_CORRECTION' ? 'fas fa-clock me-2' : (soumission.etatCorrection == 'CORRIGE' ? 'fas fa-check-circle me-2' : 'fas fa-exclamation-triangle me-2')}"></i>
+                        <strong th:text="${soumission.etatCorrection == 'EN_ATTENTE_CORRECTION' ? 'En attente de correction' : (soumission.etatCorrection == 'CORRIGE' ? 'Évaluation corrigée' : 'À revoir')}">État</strong>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <b>Fichier soumis :</b> <a th:href="${soumission.lienFichier}" target="_blank">Télécharger votre soumission</a>
+                    </div>
+                    
+                    <!-- Affichage de la note si corrigée -->
+                    <div th:if="${soumission.etatCorrection == 'CORRIGE' && soumission.note != null}" class="mb-2">
+                        <b>Note obtenue :</b> <span class="badge bg-primary" th:text="${#strings.concat(soumission.note, '/20')}">Note</span>
+                    </div>
+                    
+                    <!-- Affichage du commentaire si corrigée -->
+                    <div th:if="${soumission.etatCorrection == 'CORRIGE' && soumission.commentaire != null && !soumission.commentaire.isEmpty()}" class="mb-2">
+                        <b>Commentaire de l'enseignant :</b><br/>
+                        <span th:text="${soumission.commentaire}" style="font-style: italic; color: #666;"></span>
+                    </div>
+                    
+                    <!-- Date de soumission -->
+                    <div class="text-muted" style="font-size: 0.9rem;" th:if="${soumission.dateSoumission != null}">
+                        <i class="fas fa-calendar me-1"></i>
+                        Soumis le <span th:text="${#temporals.format(soumission.dateSoumission, 'dd/MM/yyyy à HH:mm')}">Date</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js"></script>
+    <script>
+        // Désactive le bouton de soumission après clic pour éviter le double envoi
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function() {
+                const btn = document.getElementById('submitBtn');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Envoi en cours...';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!-- Messaging Section -->
+<div id="messaging-content" style="display: none;">
+    <div class="messaging-container">
+        <div class="messaging-header">
+            <h3><i class="fas fa-envelope me-2"></i>Messagerie Interne</h3>
+            <button class="new-message-btn" id="new-message-btn">
+                <i class="fas fa-plus"></i> Nouveau message
+            </button>
+        </div>
+        
+        <div class="messaging-tabs">
+            <button class="messaging-tab active" id="inbox-tab">
+                <i class="fas fa-inbox me-2"></i>Boîte de réception
+            </button>
+            <button class="messaging-tab" id="sent-tab">
+                <i class="fas fa-paper-plane me-2"></i>Messages envoyés
+            </button>
+        </div>
+        
+        <div class="messaging-content">
+            <div class="messaging-toolbar">
+                <div class="messaging-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Rechercher dans les messages...">
+                </div>
+            </div>
+            
+            <div class="messages-list">
+                <div id="inbox-list"></div>
+                <div id="sent-list" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Message Detail Modal -->
+<div id="message-detail-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4>Détails du message</h4>
+            <button type="button" class="btn-close close-modal"></button>
+        </div>
+        <div class="modal-body">
+            <div id="message-detail-content"></div>
+        </div>
+    </div>
+</div>
+
+<!-- New Message Modal -->
+<div id="new-message-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4>Nouveau message</h4>
+            <button type="button" class="btn-close close-modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="new-message-form">
+                <div class="form-group">
+                    <label for="receiver-type">Destinataire (Type)</label>
+                    <select class="form-control" id="receiver-type" name="receiverType" required>
+                        <option value="">Sélectionner un type</option>
+                        <option value="Etudiant">Étudiant</option>
+                        <option value="Enseignant">Enseignant</option>
+                        <option value="Admin">Administrateur</option>
+                    </select>
+                    <input type="hidden" id="receiver-type-hidden" name="receiverTypeHidden" />
+                </div>
+                <div class="form-group">
+                    <label for="receiver-id">Destinataire</label>
+                    <select class="form-control" id="receiver-id" name="receiverId" required>
+                        <option value="">Sélectionner un destinataire</option>
+                    </select>
+                    <input type="hidden" id="receiver-id-hidden" name="receiverIdHidden" />
+                    <small class="form-text text-muted">Vous ne pouvez pas vous envoyer un message à vous-même</small>
+                </div>
+                <div class="form-group">
+                    <label for="message-subject">Sujet</label>
+                    <input type="text" class="form-control" id="message-subject" name="subject" required maxlength="200">
+                </div>
+                <div class="form-group">
+                    <label for="message-content">Message</label>
+                    <textarea class="form-control" id="message-content" name="content" required maxlength="2000" rows="5"></textarea>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-secondary close-modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" id="send-message-btn">
+                        <i class="fas fa-paper-plane me-2"></i>Envoyer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div> 

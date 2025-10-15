@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang='fr' xmlns:th='http://www.thymeleaf.org'>
+<head>
+    <meta charset='UTF-8'>
+    <title>Étudiants inscrits</title>
+    <link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css' rel='stylesheet'>
+    <style>
+    body { background: #f5f6fa; }
+    .table-container {
+        border-radius: 8px;
+        padding: 18px 8px 8px 8px;
+        margin: 24px auto;
+        max-width: 1200px;
+        background: #fff;
+        border: 1px solid #e0e0e0;
+    }
+    .table-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #146c43;
+        margin-bottom: 10px;
+    }
+    .table-responsive {
+        overflow-x: auto;
+        border-radius: 6px;
+    }
+    .table {
+        width: 100%;
+        font-size: 0.98rem;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: #fff;
+    }
+    .table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #fff;
+        color: #222;
+        font-weight: 700;
+        border-bottom: 1px solid #e0e0e0;
+        font-size: 1rem;
+        text-align: center;
+        padding: 10px 6px;
+    }
+    .table th, .table td {
+        vertical-align: middle;
+        padding: 8px 6px;
+        border: none;
+        text-align: center;
+        font-size: 0.98rem;
+    }
+    .table tbody tr {
+        background: #fff;
+        border-radius: 6px;
+        transition: background 0.15s;
+    }
+    .table tbody tr:nth-child(even) {
+        background: #f8f9fa;
+    }
+    .table tbody tr:hover {
+        background: #e9ecef;
+    }
+    .btn-module {
+        font-weight: 500;
+        border-radius: 6px;
+        padding: 4px 14px;
+        font-size: 0.95rem;
+        background: #198754;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+    .btn-module:hover, .btn-module:focus {
+        background: #20c997;
+        color: #fff;
+    }
+    .badge-groupe {
+        background: #146c43;
+        color: #fff;
+        font-size: 0.95em;
+        border-radius: 6px;
+        padding: 0.2em 0.7em;
+        font-weight: 500;
+        margin-left: 2px;
+    }
+    .badge-eval {
+        font-size: 0.95em;
+        border-radius: 6px;
+        padding: 0.2em 0.7em;
+        font-weight: 500;
+        margin-left: 2px;
+    }
+    .table-empty {
+        text-align: center;
+        color: #adb5bd;
+        font-size: 1.05rem;
+        font-weight: 500;
+        padding: 18px 0 12px 0;
+        letter-spacing: 0.5px;
+    }
+    .commentaire-cell {
+        max-width: 200px;
+        text-align: left;
+        word-wrap: break-word;
+        font-size: 0.9rem;
+    }
+    @media (max-width: 700px) {
+        .table-container { padding: 4px 0; }
+        .table th, .table td { padding: 6px 2px; font-size: 0.93rem; }
+        .table-title { font-size: 1rem; }
+    }
+    </style>
+</head>
+<body>
+<div th:fragment="main">
+    <div class="table-container">
+        <div class="table-title">
+            <i class="fas fa-users"></i>
+            <span>Étudiants inscrits au cours</span>
+        </div>
+        <button class="btn btn-secondary mb-3" onclick="loadCours()"><i class="fa fa-arrow-left me-2"></i>Retour aux cours</button>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Matricule</th>
+                        <th>Groupe</th>
+                        <th>Module</th>
+                        <th>État</th>
+                        <th>Note</th>
+                        <th>Commentaire</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${etudiants == null or #lists.isEmpty(etudiants)}">
+                        <td class="table-empty" colspan="9">Aucun étudiant inscrit</td>
+                    </tr>
+                    <tr th:each="etudiant : ${etudiants}">
+                        <td th:text="${etudiant.nom != null ? etudiant.nom : 'N/A'}"></td>
+                        <td th:text="${etudiant.prenom != null ? etudiant.prenom : 'N/A'}"></td>
+                        <td th:text="${etudiant.matricule != null and !#strings.isEmpty(etudiant.matricule) ? etudiant.matricule : 'N/A'}"></td>
+                        <td>
+                            <span th:if="${etudiant.groupe != null}" class="badge bg-success" th:text="${etudiant.groupe.groupe != null ? etudiant.groupe.groupe : 'N/A'}"></span>
+                            <span th:unless="${etudiant.groupe != null}" class="badge bg-secondary">Sans groupe</span>
+                        </td>
+                        <td>
+                            <button class='btn btn-success btn-sm' th:onclick="|loadModules(${cours.id},${etudiant.id})|">Module</button>
+                        </td>
+                        <!-- Colonne État -->
+                        <td>
+                            <span th:if="${soumissionsMap == null || soumissionsMap.get(etudiant.id) == null}" class="badge bg-secondary">Non soumis</span>
+                            <span th:if="${soumissionsMap != null && soumissionsMap.get(etudiant.id) != null}">
+                                <span th:if="${soumissionsMap.get(etudiant.id).etatCorrection.name() == 'EN_ATTENTE_CORRECTION'}" class="badge bg-warning text-dark">En attente</span>
+                                <span th:if="${soumissionsMap.get(etudiant.id).etatCorrection.name() == 'CORRIGE'}" class="badge bg-success">Corrigé</span>
+                                <span th:if="${soumissionsMap.get(etudiant.id).etatCorrection.name() == 'A_REVOIR'}" class="badge bg-danger">À revoir</span>
+                            </span>
+                        </td>
+                        <!-- Colonne Note -->
+                        <td>
+                            <span th:if="${soumissionsMap != null && soumissionsMap.get(etudiant.id) != null && soumissionsMap.get(etudiant.id).note != null}" 
+                                  class="badge bg-primary" 
+                                  th:text="${#strings.concat(soumissionsMap.get(etudiant.id).note, '/20')}">Note</span>
+                            <span th:if="${soumissionsMap == null || soumissionsMap.get(etudiant.id) == null || soumissionsMap.get(etudiant.id).note == null}" 
+                                  class="text-muted">-</span>
+                        </td>
+                        <!-- Colonne Commentaire -->
+                        <td class="commentaire-cell">
+                            <span th:if="${soumissionsMap != null && soumissionsMap.get(etudiant.id) != null && soumissionsMap.get(etudiant.id).commentaire != null && !soumissionsMap.get(etudiant.id).commentaire.isEmpty()}" 
+                                  th:text="${soumissionsMap.get(etudiant.id).commentaire}">Commentaire</span>
+                            <span th:if="${soumissionsMap == null || soumissionsMap.get(etudiant.id) == null || soumissionsMap.get(etudiant.id).commentaire == null || soumissionsMap.get(etudiant.id).commentaire.isEmpty()}" 
+                                  class="text-muted">-</span>
+                        </td>
+                        <!-- Colonne Actions -->
+                        <td>
+                            <span th:if="${soumissionsMap != null && soumissionsMap.get(etudiant.id) != null && soumissionsMap.get(etudiant.id).etatCorrection.name() == 'EN_ATTENTE_CORRECTION'}">
+                                <button class="btn btn-warning btn-sm" 
+                                        th:onclick="|corrigerEvaluation(${soumissionsMap.get(etudiant.id).id})|">
+                                    <i class="fas fa-edit"></i> Corriger
+                                </button>
+                            </span>
+                            <span th:if="${soumissionsMap != null && soumissionsMap.get(etudiant.id) != null && soumissionsMap.get(etudiant.id).etatCorrection.name() == 'CORRIGE'}">
+                                <button class="btn btn-info btn-sm" 
+                                        th:onclick="|voirCorrection(${soumissionsMap.get(etudiant.id).id})|">
+                                    <i class="fas fa-eye"></i> Voir
+                                </button>
+                            </span>
+                            <span th:if="${soumissionsMap == null || soumissionsMap.get(etudiant.id) == null}">
+                                <span class="text-muted">-</span>
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html> 

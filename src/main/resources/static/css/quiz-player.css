@@ -1,0 +1,290 @@
+/* styles.css */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+:root {
+    --background-color: #f8f9fa;
+    --content-background: #ffffff;
+    --primary-text: #212529;
+    --secondary-text: #6c757d;
+    --border-color: #dee2e6;
+    --accent-color: #198754; /* Vert du thème */
+    --accent-color-dark: #146c43;
+    --correct-color: #198754;
+    --incorrect-color: #dc3545;
+    --correct-bg: #d1e7dd;
+    --incorrect-bg: #f8d7da;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--background-color);
+    color: var(--primary-text);
+    margin: 0;
+}
+
+.quiz-page-container {
+    width: 100%;
+    max-width: 900px;
+    margin: 2rem auto;
+    background-color: var(--content-background);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.quiz-header {
+    display: flex;
+    align-items: center;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.back-link {
+    color: var(--secondary-text);
+    text-decoration: none;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-right: 2rem;
+    transition: color 0.2s ease;
+}
+.back-link:hover {
+    color: var(--accent-color);
+}
+
+.header-content {
+    flex-grow: 1;
+}
+
+.quiz-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.quiz-meta {
+    font-size: 0.875rem;
+    color: var(--secondary-text);
+}
+
+.quiz-body {
+    padding: 2.5rem;
+}
+
+.question-block {
+    padding-bottom: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border-color);
+}
+.question-block:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.question-number {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--secondary-text);
+    margin: 0;
+}
+
+.question-points {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent-color-dark);
+    background-color: #e9f3ed;
+    padding: 0.25rem 0.75rem;
+    border-radius: 99px;
+}
+
+.question-text {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.options-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.option:hover {
+    border-color: var(--accent-color);
+    background-color: #f8fbf9;
+}
+
+.option input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent-color);
+    flex-shrink: 0;
+}
+
+.option label {
+    font-size: 1rem;
+    flex: 1;
+    cursor: pointer;
+}
+
+/* Styles pour la correction */
+.option input[type="radio"]:disabled {
+    cursor: not-allowed;
+}
+
+.option input[type="radio"]:disabled + label {
+    cursor: not-allowed;
+    color: var(--secondary-text);
+}
+
+.option.correct-answer {
+    background-color: var(--correct-bg);
+    border-color: var(--correct-color);
+}
+.option.correct-answer:hover {
+    background-color: var(--correct-bg);
+    border-color: var(--correct-color);
+}
+
+.option.incorrect-answer {
+    background-color: var(--incorrect-bg);
+    border-color: var(--incorrect-color);
+}
+
+.option.incorrect-answer:hover {
+    background-color: var(--incorrect-bg);
+    border-color: var(--incorrect-color);
+}
+
+.feedback-block {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border-radius: 8px;
+    display: none; /* Hidden by default */
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.feedback-block i {
+    font-size: 1.2rem;
+}
+
+.feedback-block.correct {
+    background-color: var(--correct-bg);
+    border-left: 4px solid var(--correct-color);
+    color: var(--correct-color);
+}
+
+.feedback-block.incorrect {
+    background-color: var(--incorrect-bg);
+    border-left: 4px solid var(--incorrect-color);
+    color: var(--incorrect-color);
+}
+
+.quiz-submission {
+    margin-top: 2rem;
+    text-align: left;
+}
+
+.submit-btn {
+    padding: 0.8rem 2.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.submit-btn:hover {
+    background-color: var(--accent-color-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(0,0,0,0.1);
+}
+
+/* Results styles */
+.results-container {
+    text-align: center;
+    padding: 2.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-top: 2rem;
+    background-color: #fafdfb;
+}
+
+.score-summary {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--correct-bg);
+    border: 5px solid var(--correct-color);
+}
+
+.score-summary.failed {
+    background-color: var(--incorrect-bg);
+    border-color: var(--incorrect-color);
+}
+
+.score-summary p {
+    margin: 0;
+    font-weight: 600;
+    color: #555;
+}
+
+.score-percentage {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-text);
+}
+
+.feedback-message {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+}
+
+.retake-btn {
+    padding: 0.75rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 2px solid var(--accent-color);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.retake-btn:hover {
+    background-color: var(--accent-color);
+    color: white;
+    transform: translateY(-2px);
+} 

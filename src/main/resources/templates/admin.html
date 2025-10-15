@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard EMSI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #146c43;
+            --secondary-color: #198754;
+            --accent-color: #20c997;
+            --text-color: #2c3e50;
+            --light-bg: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            font-size: 0.875rem;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            position: fixed;
+            padding: 20px;
+            color: var(--white);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .sidebar h5 {
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar a {
+            color: var(--white);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            padding: 10px 12px;
+            border-radius: 6px;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .sidebar a i {
+            margin-right: 10px;
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateX(2px);
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .navbar {
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h4 {
+            margin: 0;
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .welcome-section .card {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .welcome-section h3 {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.95rem;
+        }
+
+        .table-container {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 15px;
+            margin-bottom: 20px;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .table-responsive {
+            border-radius: 8px;
+            overflow-x: hidden;
+            max-height: 600px;
+            border: 1px solid #adb5bd;
+        }
+
+        .table {
+            width: 100%;
+            margin-bottom: 0;
+            border-collapse: collapse;
+            border: none;
+            font-size: 0.95rem;
+            table-layout: auto;
+        }
+
+        .table thead {
+            background-color: #e9ecef;
+        }
+
+        .table thead th {
+            color: #495057;
+            font-weight: 600;
+            padding: 10px 12px;
+            border: 1px solid #adb5bd;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .table tbody tr {
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .table tbody td {
+            padding: 10px 12px;
+            vertical-align: middle;
+            border: 1px solid #dee2e6;
+            color: var(--text-color);
+            text-align: left;
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+            word-break: break-word;
+        }
+
+        .table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .table tbody tr:hover {
+            background-color: #e9ecef;
+        }
+
+        .table th,
+        .table td {
+            width: auto;
+        }
+
+        .table-groups th,
+        .table-groups td {
+            width: auto;
+        }
+
+        .table td .btn-group {
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .table td .btn {
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            gap: 3px;
+        }
+
+        .table td .btn-sm {
+             padding: 5px 8px;
+             font-size: 0.8rem;
+        }
+
+        .table td .badge {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            background-color: #28a745;
+            color: white;
+        }
+
+        .table-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 5px;
+            border-bottom: 1px solid #adb5bd;
+            padding-bottom: 10px;
+        }
+
+        .table-title h4 {
+            color: #343a40;
+            font-weight: 600;
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .table-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-color);
+            font-size: 0.9rem;
+            margin-top: 15px;
+            padding: 10px 5px;
+            border-top: 1px solid #adb5bd;
+        }
+
+        .btn {
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        .btn-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background-color: #e0a800;
+        }
+
+        .btn-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: #138496;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            border: none;
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+
+        .form-select {
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            padding: 8px 12px;
+            font-size: 0.95rem;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(20, 108, 67, 0.25);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                z-index: 1000;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .navbar {
+                padding: 15px 20px;
+            }
+        }
+    </style>
+</head>
+<body th:data-user-type="${userType}" th:data-user-id="${userId}">
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h5><i class="fas fa-graduation-cap me-2"></i>EMSI Admin</h5>
+    <a href="#" class="active">
+        <i class="fas fa-home"></i> Dashboard
+    </a>
+    <a href="#" id="messagerie-tab">
+        <i class="fas fa-envelope"></i> Messagerie
+    </a>
+    <a href="/admin/etudiant" class="${showEtudiants?'active':''}">
+        <i class="fas fa-user-graduate"></i> Étudiants
+    </a>
+    <a href="/admin/enseigant" class="${showEnseignats?'active':''}">
+        <i class="fas fa-chalkboard-teacher"></i> Enseignant
+    </a>
+    <a href="/admin/groupe" class="${showGroupe?'active':''}">
+        <i class="fas fa-users"></i> Groupes Étudiants
+    </a>
+    <a href="/admin/cours" class="[[${showCourses} ? 'active' : '']]"><i class="fas fa-book"></i> Cours</a>
+    <a href="/logout">
+        <i class="fas fa-sign-out-alt"></i> Déconnexion
+    </a>
+</div>
+<!-- Main content -->
+<div class="main">
+    <!-- Navbar -->
+    <div class="navbar">
+        <h4><i class="fas fa-tachometer-alt me-2"></i>Tableau de bord</h4>
+        <div class="d-flex align-items-center">
+            <i class="fas fa-bell me-3 text-muted"></i>
+            <span class="text-muted me-3">admin@emsimylearning.ma</span>
+            <span class="text-success me-3"><i class="fas fa-circle"></i> En ligne</span>
+        </div>
+    </div>
+
+    <!-- Welcome Message -->
+    <div th:if="${showWelcome}" class="welcome-section mb-4">
+        <div class="card text-white">
+            <h3><i class="fas fa-hand-wave me-2"></i>Bienvenue sur votre tableau de bord !</h3>
+            <p class="mb-0">Voici un aperçu des statistiques de votre plateforme.</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards (toujours visibles) -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card p-4" style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-2" style="color: #0d47a1;">Étudiants</h6>
+                        <p class="fs-4 mb-0" style="color: #1565c0;" th:text="${etudiants != null ? etudiants.size() : 0}">0</p>
+                    </div>
+                    <i class="fas fa-user-graduate fa-2x" style="color: #1976d2;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card p-4" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-2" style="color: #1b5e20;">Enseignants</h6>
+                        <p class="fs-4 mb-0" style="color: #2e7d32;" th:text="${enseigants != null ? enseigants.size() : 0}">0</p>
+                    </div>
+                    <i class="fas fa-chalkboard-teacher fa-2x" style="color: #388e3c;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card p-4" style="background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-2" style="color: #006064;">Groupes</h6>
+                        <p class="fs-4 mb-0" style="color: #00838f;" th:text="${groupes != null ? groupes.size() : 0}">0</p>
+                    </div>
+                    <i class="fas fa-users fa-2x" style="color: #0097a7;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card p-4" style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-2" style="color: #e65100;">Cours</h6>
+                        <p class="fs-4 mb-0" style="color: #ef6c00;" th:text="${allCourses != null ? allCourses.size() : 0}">0</p>
+                    </div>
+                    <i class="fas fa-book fa-2x" style="color: #f57c00;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Rate Stats for All Courses (toujours visible) -->
+    <div class="card mb-4">
+        <div class="card-header table-title">
+            <h4 class="card-title"><i class="fas fa-chart-bar me-2"></i>Taux de Réussite par Cours (Tous Groupes)</h4>
+        </div>
+        <div class="card-body">
+            <canvas id="adminSuccessRateChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Students List -->
+    <div th:if="${showEtudiants}" class="table-container">
+        <div class="table-title">
+            <h4><i class="fas fa-user-graduate me-2"></i>Liste des Étudiants</h4>
+            <form th:action="@{/admin/etudiant}" method="get" class="d-flex gap-2">
+                <select name="groupeId" class="form-select" style="width: auto;">
+                    <option value="">Tous les groupes</option>
+                    <option th:each="g : ${groupes}" 
+                            th:value="${g.id}" 
+                            th:text="${g.groupe}"
+                            th:selected="${selectedGroupeId != null and selectedGroupeId == g.id}">
+                    </option>
+                </select>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter me-2"></i>Filtrer
+                </button>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Matricule</th>
+                        <th>Email</th>
+                        <th>Téléphone</th>
+                        <th>Groupe</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="etudiant : ${etudiants}">
+                        <td th:text="${etudiant.nom}"></td>
+                        <td th:text="${etudiant.prenom}"></td>
+                        <td th:text="${etudiant.matricule}"></td>
+                        <td th:text="${etudiant.email}"></td>
+                        <td th:text="${etudiant.telephone}"></td>
+                        <td>
+                            <span th:if="${etudiant.nom != null}" th:text="${etudiant.groupe.groupe}" class="badge bg-success">Groupe</span>
+                            <span th:unless="${etudiant.nom != null}" class="badge bg-secondary">Sans groupe</span>
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a th:href="@{/admin/editetudiant/{id}(id=${etudiant.id})}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-edit"></i>Modifier
+                                </a>
+                                <a th:href="@{/admin/delete/{id}(id=${etudiant.id})}" class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet étudiant ?');">
+                                    <i class="fas fa-trash-alt"></i>Supprimer
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="table-info">
+            <i class="fas fa-info-circle"></i>
+            <span>Total: <strong th:text="${etudiants.size()}">0</strong> étudiants</span>
+        </div>
+    </div>
+
+    <!-- Teachers List -->
+    <div th:if="${showEnseignats}" class="table-container">
+        <div class="table-title">
+            <h4><i class="fas fa-chalkboard-teacher me-2"></i>Liste des Enseignants</h4>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Profession</th>
+                        <th>Email</th>
+                        <th>Téléphone</th>
+                        <th>Groupe</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="enseigna : ${enseigants}">
+                        <td th:text="${enseigna.nom}"></td>
+                        <td th:text="${enseigna.prenom}"></td>
+                        <td th:text="${enseigna.profession}"></td>
+                        <td th:text="${enseigna.email}"></td>
+                        <td th:text="${enseigna.tel}"></td>
+                        <td>
+                            <span th:if="${enseigna.groupeList != null and !enseigna.groupeList.isEmpty()}" 
+                                  th:each="groupe : ${enseigna.groupeList}" 
+                                  th:text="${groupe.groupe}" 
+                                  class="badge bg-success me-1"></span>
+                            <span th:if="${enseigna.groupeList == null or enseigna.groupeList.isEmpty()}" 
+                                  class="badge bg-secondary">Sans groupe</span>
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a th:href="@{/admin/edit/{id}(id=${enseigna.id})}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-edit"></i>Modifier
+                                </a>
+                                <a th:href="@{/admin/delete2/{id}(id=${enseigna.id})}" class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet enseignant ?');">
+                                    <i class="fas fa-trash-alt"></i>Supprimer
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="table-info">
+            <i class="fas fa-info-circle"></i>
+            <span>Total: <strong th:text="${enseigants.size()}">0</strong> enseignants</span>
+        </div>
+    </div>
+
+    <!-- Groups List -->
+    <div th:if="${showGroupe}" class="table-container">
+        <div class="table-title">
+            <h4><i class="fas fa-users me-2"></i>Liste des Groupes</h4>
+            <div class="d-flex gap-2">
+                <form th:action="@{/admin/groupe}" method="get" class="d-flex gap-2">
+                    <div class="input-group">
+                        <select name="groupeId" class="form-select" style="width: auto;">
+                            <option value="">Tous les groupes</option>
+                            <option th:each="g : ${allGroupes}" 
+                                    th:value="${g.id}" 
+                                    th:text="${g.groupe}"
+                                    th:selected="${selectedGroupeId != null and selectedGroupeId == g.id}">
+                            </option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter me-2"></i>Filtrer
+                        </button>
+                        <a th:href="@{/admin/groupe}" class="btn btn-secondary" th:if="${selectedGroupeId}">
+                            <i class="fas fa-times me-2"></i>Effacer
+                        </a>
+                    </div>
+                </form>
+                <form th:action="@{/add/groupe}" method="post" class="d-flex gap-2">
+                    <div class="input-group">
+                        <input type="text" name="groupe" class="form-control" placeholder="Nom du nouveau groupe" required>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Ajouter
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-groups">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="g : ${groupes}">
+                        <td th:text="${g.groupe}"></td>
+                        <td>
+                            <div class="btn-group">
+                                <a th:href="@{/groupe/{id}/students(id=${g.id})}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-users"></i>Liste
+                                </a>
+                                <a th:href="@{/add/etudiant/groupe/{id}(id=${g.id})}" class="btn btn-success btn-sm">
+                                    <i class="fas fa-user-plus"></i>Étudiant
+                                </a>
+                                <a th:href="@{/add/teacher/groupe/{id}(id=${g.id})}" class="btn btn-info btn-sm">
+                                    <i class="fas fa-chalkboard-teacher"></i>Enseignant
+                                </a>
+                                <a th:href="@{/admin/edit/groupe/{id}(id=${g.id})}" class="btn btn-warning btn-sm">
+                                    <i class="fas fa-edit"></i>Modifier
+                                </a>
+                            </div>
+                            <div class="mt-2">
+                                <span th:if="${g.enseignants != null and !g.enseignants.isEmpty()}" 
+                                      th:each="enseignant : ${g.enseignants}" 
+                                      th:text="${enseignant.nom + ' ' + enseignant.prenom}" 
+                                      class="badge bg-info me-1"></span>
+                                <span th:if="${g.enseignants == null or g.enseignants.isEmpty()}" 
+                                      class="badge bg-secondary">Aucun enseignant</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="table-info">
+            <i class="fas fa-info-circle"></i>
+            <span>Total: <strong th:text="${groupes.size()}">0</strong> groupes</span>
+        </div>
+    </div>
+
+    <!-- Liste des cours par enseignant (filtrable) -->
+    <div th:if="${showCourses}" class="table-container">
+        <div class="table-title">
+            <h4><i class="fas fa-book me-2"></i>Liste des Cours par Enseignant</h4>
+            <form id="filter-courses-form" class="d-flex gap-2" th:action="@{/admin/cours}" method="get">
+                <select name="enseignantId" class="form-select" style="width: auto;">
+                    <option value="">Tous les enseignants</option>
+                    <option th:each="ens : ${enseignants}"
+                            th:value="${ens.id}"
+                            th:text="${ens.nom + ' ' + ens.prenom}"
+                            th:selected="${selectedEnseignantId != null and selectedEnseignantId == ens.id}">
+                    </option>
+                </select>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter me-2"></i>Filtrer
+                </button>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Titre</th>
+                        <th>Enseignant</th>
+                        <th>Description</th>
+                        <th>Date début</th>
+                        <th>Date fin</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="cours : ${coursList}">
+                        <td th:text="${cours.titre}"></td>
+                        <td th:text="${cours.enseignant != null ? cours.enseignant.nom + ' ' + cours.enseignant.prenom : 'N/A'}"></td>
+                        <td th:text="${cours.description}"></td>
+                        <td th:text="${cours.dateInscription}"></td>
+                        <td th:text="${cours.dateFin}"></td>
+                        <td>
+                            <!-- Actions possibles (voir, éditer, supprimer, etc.) -->
+                            <a th:href="@{'/course-learning/' + ${cours.id}}" class="btn btn-info btn-sm" target="_blank">
+                                <i class="fas fa-eye"></i> Voir
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="table-info">
+            <i class="fas fa-info-circle"></i>
+            <span>Total: <strong th:text="${coursList.size()}">0</strong> cours</span>
+        </div>
+    </div>
+
+    <!-- Messaging Section -->
+    <div id="messaging-content" style="display: none;">
+        <div class="messaging-container">
+            <div class="messaging-header">
+                <h3><i class="fas fa-envelope me-2"></i>Messagerie Interne</h3>
+                <button class="new-message-btn" id="new-message-btn">
+                    <i class="fas fa-plus"></i> Nouveau message
+                </button>
+            </div>
+            
+            <div class="messaging-tabs">
+                <button class="messaging-tab active" id="inbox-tab">
+                    <i class="fas fa-inbox me-2"></i>Boîte de réception
+                </button>
+                <button class="messaging-tab" id="sent-tab">
+                    <i class="fas fa-paper-plane me-2"></i>Messages envoyés
+                </button>
+            </div>
+            
+            <div class="messaging-content">
+                <div class="messaging-toolbar">
+                    <div class="messaging-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Rechercher dans les messages...">
+                    </div>
+                </div>
+                
+                <div class="messages-list">
+                    <div id="inbox-list"></div>
+                    <div id="sent-list" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Message Detail Modal -->
+<div id="message-detail-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4>Détails du message</h4>
+            <button type="button" class="btn-close close-modal"></button>
+        </div>
+        <div class="modal-body">
+            <div id="message-detail-content"></div>
+        </div>
+    </div>
+</div>
+
+<!-- New Message Modal -->
+<div id="new-message-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4>Nouveau message</h4>
+            <button type="button" class="btn-close close-modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="new-message-form">
+                <div class="form-group">
+                    <label for="receiver-type">Destinataire (Type)</label>
+                    <select class="form-control" id="receiver-type" name="receiverType" required>
+                        <option value="">Sélectionner un type</option>
+                        <option value="Etudiant">Étudiant</option>
+                        <option value="Enseignant">Enseignant</option>
+                        <option value="Admin">Administrateur</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="receiver-id">Destinataire</label>
+                    <select class="form-control" id="receiver-id" name="receiverId" required>
+                        <option value="">Sélectionner un destinataire</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="message-subject">Sujet</label>
+                    <input type="text" class="form-control" id="message-subject" name="subject" required>
+                </div>
+                <div class="form-group">
+                    <label for="message-content">Message</label>
+                    <textarea class="form-control" id="message-content" name="content" required></textarea>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-secondary close-modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" id="send-message-btn">
+                        <i class="fas fa-paper-plane me-2"></i>Envoyer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Affichage du graphique de réussite par cours (admin)
+    fetch('/admin/statistiques/taux-reussite')
+        .then(response => response.json())
+        .then(data => {
+            if (data.labels && data.labels.length > 0) {
+                const ctx = document.getElementById('adminSuccessRateChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Note moyenne (/20)',
+                            data: data.data,
+                            backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false },
+                            title: {
+                                display: true,
+                                text: 'Comparaison des notes moyennes par cours'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Note Moyenne (/20)'
+                                }
+                            },
+                            x: {
+                                barPercentage: 0.5,
+                                categoryPercentage: 0.5
+                            }
+                        }
+                    }
+                });
+            } else {
+                const chartContainer = document.getElementById('adminSuccessRateChart').parentElement;
+                chartContainer.innerHTML = '<p class="text-center text-muted mt-3">Aucune donnée de réussite à afficher pour le moment.</p>';
+            }
+        })
+        .catch(error => {
+            console.error('Erreur lors du chargement des stats :', error);
+            const chartContainer = document.getElementById('adminSuccessRateChart').parentElement;
+            chartContainer.innerHTML = '<p class="text-center text-danger mt-3">Erreur lors du chargement du graphique.</p>';
+        });
+});
+</script>
+
+<!-- Messaging CSS -->
+<link rel="stylesheet" th:href="@{/css/messaging.css}">
+
+<!-- Dashboard Button Fixes CSS -->
+<link rel="stylesheet" th:href="@{/css/dashboard-fixes.css}">
+
+<!-- Messaging JS -->
+<script th:src="@{/js/messaging.js}"></script>
+<script th:src="@{/js/dashboard-navigation.js}"></script>
+
+<!-- Diagnostic JS -->
+<script th:src="@{/js/diagnostic.js}"></script>
+
+</body>
+</html>

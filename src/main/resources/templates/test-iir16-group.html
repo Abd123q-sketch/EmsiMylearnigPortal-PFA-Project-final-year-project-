@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Groupe IIR16 - Filtrage Enseignants</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .result { margin: 10px 0; padding: 10px; background: #f5f5f5; border-radius: 3px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .warning { background: #fff3cd; color: #856404; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .student-info { background: #e2e3e5; padding: 10px; border-radius: 3px; margin: 10px 0; }
+        .expected { background: #d1f2eb; padding: 10px; border-radius: 3px; margin: 10px 0; }
+        .insert-button { background: #28a745; }
+        .insert-button:hover { background: #218838; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Spécifique - Groupe IIR16</h1>
+    
+    <div class="test-section">
+        <h3>⚠️ IMPORTANT - Création des Données</h3>
+        <div class="warning">
+            <strong>Le groupe IIR16 n'existe pas encore dans la base de données.</strong><br>
+            Cliquez sur le bouton ci-dessous pour créer les données de test.
+        </div>
+        <button class="insert-button" onclick="insertIIR16Data()">🔧 Créer les Données du Groupe IIR16</button>
+        <div id="result-insert" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>📋 Informations du Groupe IIR16</h3>
+        <div class="info">
+            <strong>Groupe :</strong> IIR16 (ID: 6)<br>
+            <strong>Étudiants :</strong> Thomas Dubois (ID: 6), Emma Leroy (ID: 7), Lucas Moreau (ID: 8)<br>
+            <strong>Enseignants attendus :</strong> Pierre Dupont, Sophie Martin, Marie Bernard
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h3>🎯 Test Critique - Vérification du Filtrage</h3>
+        <div class="warning">
+            <strong>Objectif :</strong> S'assurer que les étudiants du groupe IIR16 voient TOUS leurs enseignants (3 enseignants)
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 1: Debug Groupe IIR16</h3>
+        <div class="info">
+            <strong>Vérification complète des données du groupe IIR16</strong>
+        </div>
+        <button onclick="debugIIR16()">Debug /test/debug/iir16</button>
+        <div id="result-debug" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 2: Enseignants pour Thomas Dubois (ID: 6, Groupe IIR16)</h3>
+        <div class="student-info">
+            <strong>Étudiant :</strong> Thomas Dubois (ID: 6)<br>
+            <strong>Groupe :</strong> IIR16<br>
+            <strong>Email :</strong> thomas.dubois@email.com
+        </div>
+        <div class="expected">
+            <strong>Enseignants attendus (3) :</strong><br>
+            - Dupont Pierre (ID: 4)<br>
+            - Martin Sophie (ID: 5)<br>
+            - Bernard Marie (ID: 6)
+        </div>
+        <button onclick="testIIR16Student(6)">Tester /api/users/enseignant?etudiantId=6</button>
+        <div id="result-6" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 3: Enseignants pour Emma Leroy (ID: 7, Groupe IIR16)</h3>
+        <div class="student-info">
+            <strong>Étudiant :</strong> Emma Leroy (ID: 7)<br>
+            <strong>Groupe :</strong> IIR16<br>
+            <strong>Email :</strong> emma.leroy@email.com
+        </div>
+        <button onclick="testIIR16Student(7)">Tester /api/users/enseignant?etudiantId=7</button>
+        <div id="result-7" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 4: Enseignants pour Lucas Moreau (ID: 8, Groupe IIR16)</h3>
+        <div class="student-info">
+            <strong>Étudiant :</strong> Lucas Moreau (ID: 8)<br>
+            <strong>Groupe :</strong> IIR16<br>
+            <strong>Email :</strong> lucas.moreau@email.com
+        </div>
+        <button onclick="testIIR16Student(8)">Tester /api/users/enseignant?etudiantId=8</button>
+        <div id="result-8" class="result"></div>
+    </div>
+
+    <script>
+        async function insertIIR16Data() {
+            const resultDiv = document.getElementById('result-insert');
+            resultDiv.innerHTML = '🔄 Création des données en cours...';
+            
+            try {
+                const response = await fetch('/test/debug/insert-iir16', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            ✅ Données créées avec succès!<br>
+                            <strong>Groupe :</strong> ${data.groupe_created.nom} (ID: ${data.groupe_created.id})<br>
+                            <strong>Enseignants créés :</strong> ${data.enseignants_created.length}<br>
+                            <strong>Étudiants créés :</strong> ${data.etudiants_created.length}<br>
+                            <br>
+                            <strong>Enseignants :</strong><br>
+                            ${data.enseignants_created.map(e => `- ${e.nom} ${e.prenom} (ID: ${e.id})`).join('<br>')}<br>
+                            <br>
+                            <strong>Étudiants :</strong><br>
+                            ${data.etudiants_created.map(e => `- ${e.nom} ${e.prenom} (ID: ${e.id}) - ${e.email}`).join('<br>')}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+            }
+        }
+        
+        async function debugIIR16() {
+            const resultDiv = document.getElementById('result-debug');
+            resultDiv.innerHTML = '🔄 Debug en cours...';
+            
+            try {
+                const response = await fetch('/test/debug/iir16');
+                const data = await response.json();
+                
+                let html = '<div class="info">';
+                html += '<strong>Résultats du debug :</strong><br>';
+                
+                if (data.error) {
+                    html += `<div class="error">❌ Erreur: ${data.error}</div>`;
+                } else {
+                    html += `<div class="success">✅ Groupe IIR16 trouvé</div>`;
+                    html += `<strong>Informations du groupe :</strong><br>`;
+                    html += `- ID: ${data.groupe_IIR16.id}<br>`;
+                    html += `- Nom: ${data.groupe_IIR16.nom}<br>`;
+                    html += `- Nombre d'enseignants: ${data.groupe_IIR16.enseignants_count}<br><br>`;
+                    
+                    html += `<strong>Enseignants du groupe (${data.enseignants_IIR16.length}) :</strong><br>`;
+                    data.enseignants_IIR16.forEach(e => {
+                        html += `- ${e.nom} ${e.prenom} (ID: ${e.id})<br>`;
+                    });
+                    html += '<br>';
+                    
+                    html += `<strong>Étudiants du groupe (${data.etudiants_IIR16.length}) :</strong><br>`;
+                    data.etudiants_IIR16.forEach(e => {
+                        html += `- ${e.nom} ${e.prenom} (ID: ${e.id}) - ${e.email}<br>`;
+                    });
+                    html += '<br>';
+                    
+                    html += `<strong>Enseignants via repository (${data.enseignants_repository.length}) :</strong><br>`;
+                    data.enseignants_repository.forEach(e => {
+                        html += `- ${e.nom} ${e.prenom} (ID: ${e.id})<br>`;
+                    });
+                    html += '<br>';
+                    
+                    html += `<strong>Statistiques :</strong><br>`;
+                    html += `- Total groupes: ${data.total_groupes}<br>`;
+                    html += `- Total enseignants: ${data.total_enseignants}<br>`;
+                    html += `- Total étudiants: ${data.total_etudiants}<br>`;
+                }
+                
+                html += '</div>';
+                resultDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+            }
+        }
+        
+        async function testIIR16Student(etudiantId) {
+            const resultDiv = document.getElementById(`result-${etudiantId}`);
+            resultDiv.innerHTML = '🔄 Test en cours...';
+            
+            try {
+                const response = await fetch(`/api/users/enseignant?etudiantId=${etudiantId}`);
+                const enseignants = await response.json();
+                
+                if (enseignants.length === 0) {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            ❌ Aucun enseignant trouvé pour l'étudiant ID ${etudiantId}
+                        </div>
+                    `;
+                } else if (enseignants.length < 3) {
+                    resultDiv.innerHTML = `
+                        <div class="warning">
+                            ⚠️ Seulement ${enseignants.length}/3 enseignants trouvés pour l'étudiant ID ${etudiantId}:<br>
+                            ${enseignants.map(e => `- ${e.nom} ${e.prenom} (ID: ${e.id})`).join('<br>')}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            ✅ Succès! ${enseignants.length}/3 enseignants trouvés pour l'étudiant ID ${etudiantId}:<br>
+                            ${enseignants.map(e => `- ${e.nom} ${e.prenom} (ID: ${e.id})`).join('<br>')}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+            }
+        }
+        
+        // Test automatique au chargement
+        window.addEventListener('load', () => {
+            console.log('🚀 Test spécifique IIR16 chargé');
+            console.log('📊 Vérifiez que les 3 enseignants sont visibles pour chaque étudiant');
+        });
+    </script>
+</body>
+</html> 

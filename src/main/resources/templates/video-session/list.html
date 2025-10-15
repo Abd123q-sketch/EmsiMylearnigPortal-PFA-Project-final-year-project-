@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Sessions vidéo</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0"><i class="fas fa-video me-2"></i>Sessions vidéo</h4>
+                        <a th:if="${session.user instanceof T(ma.bankatiii.emsimylearning.model.Enseignant)}"
+                           th:href="@{/video-session/create}" 
+                           class="btn btn-light">
+                            <i class="fas fa-plus-circle me-2"></i>Nouvelle session
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                            <span th:text="${success}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+
+                        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <span th:text="${error}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Titre</th>
+                                        <th>Cours</th>
+                                        <th>Date de début</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="videoSession : ${sessions}">
+                                        <td th:text="${videoSession.titre}"></td>
+                                        <td th:text="${videoSession.cours.titre}"></td>
+                                        <td th:text="${#temporals.format(videoSession.dateDebut, 'dd/MM/yyyy HH:mm')}"></td>
+                                        <td>
+                                            <span th:if="${videoSession.active}" class="badge bg-success">Active</span>
+                                            <span th:unless="${videoSession.active}" class="badge bg-secondary">Terminée</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <a th:if="${videoSession.active}"
+                                                   th:href="@{/video-session/join/{id}(id=${videoSession.sessionId})}"
+                                                   class="btn btn-primary btn-sm">
+                                                    <i class="fas fa-sign-in-alt me-1"></i>Rejoindre
+                                                </a>
+                                                <form th:if="${videoSession.active && session.user instanceof T(ma.bankatiii.emsimylearning.model.Enseignant)}"
+                                                      th:action="@{/video-session/end/{id}(id=${videoSession.sessionId})}"
+                                                      method="post"
+                                                      class="d-inline">
+                                                    <button type="submit" class="btn btn-danger btn-sm">
+                                                        <i class="fas fa-stop-circle me-1"></i>Terminer
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(sessions)}">
+                                        <td colspan="5" class="text-center">Aucune session disponible</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nettoyer les Certificats</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body { 
+            background: #f4f6fa; 
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        .alert {
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2><i class="fas fa-broom text-warning me-2"></i>Nettoyer les Certificats</h2>
+            <p class="text-muted">Cette action va nettoyer les espaces en trop dans tous les certificats existants.</p>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Attention</h5>
+            </div>
+            <div class="card-body">
+                <p>Cette opération va :</p>
+                <ul>
+                    <li>Nettoyer les espaces en trop dans les noms d'étudiants</li>
+                    <li>Nettoyer les espaces en trop dans les noms d'enseignants</li>
+                    <li>Nettoyer les espaces en trop dans les noms de cours</li>
+                </ul>
+                <p class="text-muted mb-0"><strong>Exemple :</strong> "Etudiant1  etudiant1" → "Etudiant1 etudiant1"</p>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2">
+            <button id="nettoyerBtn" class="btn btn-warning btn-lg" onclick="nettoyerCertificats()">
+                <i class="fas fa-broom me-2"></i>Nettoyer les Certificats
+            </button>
+            <a href="/" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Retour à l'accueil
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function nettoyerCertificats() {
+            const btn = document.getElementById('nettoyerBtn');
+            const alertContainer = document.getElementById('alert-container');
+            
+            // Désactiver le bouton
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Nettoyage en cours...';
+            
+            // Nettoyer les alertes précédentes
+            alertContainer.innerHTML = '';
+            
+            fetch('/certificat/nettoyer-espaces', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.text())
+            .then(result => {
+                // Réactiver le bouton
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-broom me-2"></i>Nettoyer les Certificats';
+                
+                // Afficher le résultat
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-success';
+                alertDiv.innerHTML = `
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>Succès !</strong> ${result}
+                `;
+                alertContainer.appendChild(alertDiv);
+            })
+            .catch(error => {
+                // Réactiver le bouton
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-broom me-2"></i>Nettoyer les Certificats';
+                
+                // Afficher l'erreur
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-danger';
+                alertDiv.innerHTML = `
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Erreur !</strong> ${error.message}
+                `;
+                alertContainer.appendChild(alertDiv);
+            });
+        }
+    </script>
+</body>
+</html> 

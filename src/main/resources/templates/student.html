@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Étudiant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #146c43;
+            --secondary-color: #198754;
+            --accent-color: #20c997;
+            --success-color: #2e7d32;
+            --text-color: #343a40;
+            --text-light: #666;
+            --light-bg: #f0f2f5;
+            --white: #ffffff;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --gradient-primary: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            --gradient-accent: linear-gradient(135deg, var(--accent-color) 0%, #5cdbb6 100%);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--gradient-primary);
+            position: fixed;
+            padding: 22px;
+            color: var(--white);
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .sidebar h5 {
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 28px;
+            font-size: 1.25rem;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar a {
+            color: var(--white);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            margin: 9px 0;
+            padding: 11px 14px;
+            border-radius: 8px;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateX(2px);
+            opacity: 1;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar a i {
+            margin-right: 12px;
+        }
+
+        .main {
+            margin-left: 260px;
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .navbar {
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .custom-welcome-banner {
+            background: var(--gradient-accent);
+            color: #fff;
+            border-radius: 24px;
+            min-height: 200px;
+            padding: 32px 36px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 30px;
+            position: relative;
+            transform: scale(1);
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .custom-welcome-banner:hover {
+            transform: scale(1.01);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .custom-welcome-banner .welcome-text {
+            z-index: 2;
+            max-width: 65%;
+        }
+
+        .custom-welcome-banner .welcome-date {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            font-weight: 500;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .custom-welcome-banner h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .custom-welcome-banner p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            line-height: 1.5;
+        }
+
+        .custom-welcome-banner .welcome-3d {
+            position: absolute;
+            bottom: 0;
+            right: 20px;
+        }
+
+        .custom-welcome-banner .avatar {
+            width: 180px;
+            height: auto;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+            transition: transform 0.3s ease;
+        }
+
+        .custom-welcome-banner:hover .avatar {
+            transform: translateY(-5px);
+        }
+
+        .card, .course-card, .finance-card {
+            background: var(--white);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 24px 20px;
+        }
+
+        .course-card {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            padding: 25px;
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .course-card:hover::before {
+            opacity: 1;
+        }
+
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .course-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .course-status {
+            background: rgba(46, 125, 50, 0.1);
+            color: var(--success-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .course-description {
+            color: var(--text-light);
+            margin: 15px 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .course-info {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            gap: 24px;
+        }
+
+        .course-modules, .course-teacher {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .course-dates {
+            font-size: 0.95rem;
+            color: var(--text-light);
+            margin-bottom: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: flex-start;
+        }
+
+        .course-action {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(0,0,0,0.08);
+            width: 100%;
+        }
+
+        .btn {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            width: 100%;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn i {
+            transition: var(--transition);
+        }
+
+        .btn:hover i {
+            transform: translateX(4px);
+        }
+
+        .alert-info {
+            background: rgba(25, 118, 210, 0.1);
+            color: #1565c0;
+            border: none;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                z-index: 1000;
+                width: 260px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .custom-welcome-banner {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .custom-welcome-banner .welcome-text {
+                max-width: 100%;
+                margin-bottom: 20px;
+            }
+
+            .course-card {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body th:data-user-type="${userType}" th:data-user-id="${etudiant.id}">
+<div class="sidebar">
+    <h5><i class="fas fa-graduation-cap me-2"></i> EMSI Étudiant</h5>
+    <a href="#" class="active"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="#" id="messagerie-tab"><i class="fas fa-envelope"></i> Messagerie</a>
+    <a href="/student/courses"><i class="fas fa-book"></i> Mes Cours</a>
+    <a href="/student/assignments"><i class="fas fa-tasks"></i> Devoirs</a>
+    <a href="/student/grades"><i class="fas fa-chart-line"></i> Notes</a>
+    <a href="/student/schedule"><i class="fas fa-calendar"></i> Emploi du temps</a>
+    <a href="/video-session/list"><i class="fas fa-video"></i> Sessions vidéo</a>
+    <a href="/logout"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+</div>
+
+<div class="main">
+    <!-- Dashboard Content -->
+    <div id="dashboard-content">
+        <!-- Nouvelle barre "welcome" à la place de la navbar -->
+        <div class="topbar-student d-flex align-items-center justify-content-between mb-2" style="background:#fff;border-radius:10px;padding:10px 24px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-tachometer-alt me-2" style="color:#146c43;font-size:1.3rem;"></i>
+                <span style="color:#146c43;font-weight:600;font-size:1.15rem;">Tableau de bord</span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <i class="fas fa-bell" style="color:#888;font-size:1.1rem;"></i>
+                <span style="color:#555;font-weight:500;" th:text="${studentName}">Nom Étudiant</span>
+                <span style="display:flex;align-items:center;color:#198754;font-weight:600;font-size:1.05rem;">
+                    <span style="width:12px;height:12px;background:#198754;border-radius:50%;display:inline-block;margin-right:6px;"></span>En ligne
+                </span>
+            </div>
+        </div>
+
+        <div class="custom-welcome-banner" style="margin-top: 10px;">
+            <div class="welcome-text">
+                <div class="welcome-date">15 juin 2025</div>
+                <h2> Bienvenue étudiant !</h2>
+                <p>Restez toujours informé sur votre portail étudiant</p>
+            </div>
+            <div class="welcome-3d">
+                <img src="/image/3d-avatar.png" class="avatar" alt="Avatar Étudiant">
+            </div>
+        </div>
+
+        <!-- Cours Card -->
+        <div class="card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="section-title" style="font-size: 1.25rem; font-weight: 600; color: var(--primary-color);">
+                    <i class="fas fa-book-open me-2"></i>Cours inscrits
+                </div>
+                <a href="#" style="color:var(--primary-color);font-weight:600;text-decoration:none;transition:all 0.3s ease;">
+                    <i class="fas fa-arrow-right me-1"></i>Voir tout
+                </a>
+            </div>
+            <!-- Filtre par enseignant -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <select id="enseignantFilter" class="form-select">
+                        <option value="">Tous les enseignants</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row g-4" id="coursListContainer">
+                <div th:if="${coursList != null && !coursList.isEmpty()}" th:each="cours : ${coursList}" class="col-md-6" th:attr="data-enseignant-id=${cours.enseignant.id}">
+                    <div class="course-card w-100" style="background: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 25px; transition: all 0.3s ease; border: 1px solid rgba(0,0,0,0.05); position: relative;">
+                        <div class="course-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                            <div class="course-title" style="font-size: 1.2rem; font-weight: 600; color: var(--primary-color); margin: 0;">
+                                <i class="fas fa-graduation-cap me-2" style="color: var(--accent-color);"></i>
+                                <span th:text="${cours.titre}">Titre du cours</span>
+                            </div>
+                            <!-- Badge de statut basé sur la date de début -->
+                            <div th:if="${cours.dateInscription != null and cours.dateInscription.isAfter(T(java.time.LocalDate).now())}" 
+                                 class="course-status" style="background: #fff3cd; color: #856404; padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 500;">
+                                <i class="fas fa-clock me-1" style="font-size: 0.6rem;"></i>Bientôt disponible
+                            </div>
+                            <div th:if="${cours.dateInscription == null or !cours.dateInscription.isAfter(T(java.time.LocalDate).now())}" 
+                                 class="course-status" style="background: #e8f5e9; color: #2e7d32; padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 500;">
+                                <i class="fas fa-circle me-1" style="font-size: 0.6rem;"></i>Actif
+                            </div>
+                        </div>
+                        
+                        <div class="course-description" style="color: #666; margin: 15px 0; font-size: 0.95rem; line-height: 1.5;" th:text="${cours.description}">
+                            Description du cours
+                        </div>
+                        
+                        <div class="course-info" style="display: flex; justify-content: flex-start; align-items: center; margin: 20px 0; padding: 15px; background: rgba(0, 0, 0, 0.02); border-radius: 12px; border: 1px solid rgba(0, 0, 0, 0.05); gap: 24px;">
+                            <div class="course-modules" style="color: var(--text-light); font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+                                <i class="fas fa-book me-2" style="color: var(--primary-color);"></i>
+                                <span th:text="${cours.nbrModules}">0</span> modules
+                            </div>
+                            <div class="course-teacher" style="color: var(--text-light); font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+                                <i class="fas fa-user-tie me-2" style="color: var(--primary-color);"></i>
+                                <span th:text="${cours.enseignant.nom + ' ' + cours.enseignant.prenom}">Professeur</span>
+                            </div>
+                        </div>
+
+                        <div class="course-dates" style="font-size: 0.95rem; color: var(--text-light); margin-bottom: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start;">
+                            <div class="start-date">
+                                <i class="far fa-calendar-alt me-1"></i>
+                                <span th:text="${#temporals.format(cours.dateInscription, 'dd/MM/yyyy')}">Date début</span>
+                            </div>
+                            <div class="end-date">
+                                <i class="far fa-calendar-check me-1"></i>
+                                <span th:text="${#temporals.format(cours.dateFin, 'dd/MM/yyyy')}">Date fin</span>
+                            </div>
+                        </div>
+
+                        <div class="course-action" style="text-align: center; margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(0,0,0,0.08); width: 100%;">
+                            <!-- Bouton accessible seulement si la date de début est passée -->
+                            <a th:if="${cours.dateInscription == null or !cours.dateInscription.isAfter(T(java.time.LocalDate).now())}" 
+                               th:href="@{'/course-learning/' + ${cours.id}}" 
+                               class="btn" 
+                               style="background: var(--gradient-primary); color: white; padding: 12px 0; border-radius: 10px; text-decoration: none; transition: var(--transition); display: inline-flex; align-items: center; gap: 8px; font-weight: 500; width: 90%; justify-content: center; font-size: 1rem;">
+                                <i class="fas fa-arrow-right"></i>
+                                Accéder au cours
+                            </a>
+                            <!-- Bouton désactivé si la date de début n'est pas encore arrivée -->
+                            <button th:if="${cours.dateInscription != null and cours.dateInscription.isAfter(T(java.time.LocalDate).now())}" 
+                                    class="btn" 
+                                    style="background: #f8f9fa; color: #6c757d; padding: 12px 0; border-radius: 10px; border: 1px solid #dee2e6; cursor: not-allowed; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; width: 90%; justify-content: center; font-size: 1rem;" 
+                                    disabled>
+                                <i class="fas fa-lock"></i>
+                                Disponible le <span th:text="${#temporals.format(cours.dateInscription, 'dd/MM/yyyy')}">Date début</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${coursList == null || coursList.isEmpty()}" class="col-12">
+                    <div class="alert alert-info" role="alert" style="background: #e3f2fd; color: #0d47a1; border: none; border-radius: 10px; padding: 20px; display: flex; align-items: center; gap: 15px;">
+                        <i class="fas fa-info-circle" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <h5 style="margin: 0 0 5px 0; font-weight: 600;">Aucun cours disponible</h5>
+                            <p style="margin: 0; font-size: 0.95rem;">Vous n'êtes inscrit à aucun cours pour le moment.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messaging Section -->
+    <div id="messaging-content" style="display: none;">
+        <div class="messaging-container">
+            <div class="messaging-header">
+                <h3><i class="fas fa-envelope me-2"></i>Messagerie Interne</h3>
+                <button class="new-message-btn" id="new-message-btn">
+                    <i class="fas fa-plus"></i> Nouveau message
+                </button>
+            </div>
+            
+            <div class="messaging-tabs">
+                <button class="messaging-tab active" id="inbox-tab">
+                    <i class="fas fa-inbox me-2"></i>Boîte de réception
+                </button>
+                <button class="messaging-tab" id="sent-tab">
+                    <i class="fas fa-paper-plane me-2"></i>Messages envoyés
+                </button>
+            </div>
+            
+            <div class="messaging-content">
+                <div class="messaging-toolbar">
+                    <div class="messaging-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Rechercher dans les messages...">
+                    </div>
+                </div>
+                
+                <div class="messages-list">
+                    <div id="inbox-list"></div>
+                    <div id="sent-list" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Message Detail Modal -->
+<div id="message-detail-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4>Détails du message</h4>
+            <button type="button" class="btn-close close-modal"></button>
+        </div>
+        <div class="modal-body">
+            <div id="message-detail-content"></div>
+        </div>
+    </div>
+</div>
+
+<!-- New Message Modal -->
+<div id="new-message-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4>Nouveau message</h4>
+            <button type="button" class="btn-close close-modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="new-message-form">
+                <div class="form-group">
+                    <label for="receiver-type">Destinataire (Type)</label>
+                    <select class="form-control" id="receiver-type" name="receiverType" required>
+                        <option value="">Sélectionner un type</option>
+                        <option value="Enseignant">Enseignant</option>
+                        <option value="Admin">Administrateur</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="receiver-id">Destinataire</label>
+                    <select class="form-control" id="receiver-id" name="receiverId" required>
+                        <option value="">Sélectionner un destinataire</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="message-subject">Sujet</label>
+                    <input type="text" class="form-control" id="message-subject" name="subject" required>
+                </div>
+                <div class="form-group">
+                    <label for="message-content">Message</label>
+                    <textarea class="form-control" id="message-content" name="content" required></textarea>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-secondary close-modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" id="send-message-btn">
+                        <i class="fas fa-paper-plane me-2"></i>Envoyer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Messaging CSS -->
+<link rel="stylesheet" th:href="@{/css/messaging.css}">
+
+<!-- Dashboard Button Fixes CSS -->
+<link rel="stylesheet" th:href="@{/css/dashboard-fixes.css}">
+
+<!-- Messaging JS -->
+<script th:src="@{/js/messaging.js}"></script>
+<script th:src="@{/js/dashboard-navigation.js}"></script>
+
+<!-- Diagnostic JS -->
+<script th:src="@{/js/diagnostic.js}"></script>
+
+<script>
+// Récupérer la liste des enseignants pour le filtre
+fetch('/etudiant/enseignants')
+    .then(res => res.json())
+    .then(enseignants => {
+        const select = document.getElementById('enseignantFilter');
+        enseignants.forEach(e => {
+            const opt = document.createElement('option');
+            opt.value = e.id;
+            opt.textContent = e.nom + ' ' + e.prenom;
+            select.appendChild(opt);
+        });
+    });
+
+// Filtrage dynamique des cours par enseignant
+const select = document.getElementById('enseignantFilter');
+select.addEventListener('change', function() {
+    const enseignantId = this.value;
+    document.querySelectorAll('#coursListContainer [data-enseignant-id]').forEach(card => {
+        if (!enseignantId || card.getAttribute('data-enseignant-id') === enseignantId) {
+            card.style.display = '';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+});
+// Ajouter l'attribut data-enseignant-id sur chaque carte cours (voir ci-dessous)
+</script>
+
+</body>
+</html>

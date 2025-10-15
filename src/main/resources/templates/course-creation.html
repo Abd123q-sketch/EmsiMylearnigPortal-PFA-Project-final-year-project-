@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Création de Cours</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 900px; /* Augmenter légèrement la largeur du conteneur */
+        }
+        .card {
+            border: none;
+            border-radius: 1rem; /* Bords plus arrondis */
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1); /* Ombre plus douce */
+        }
+        .card-header {
+            background-color: #007bff; /* Couleur primaire de Bootstrap */
+            color: white;
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+            padding: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-align: center;
+        }
+        .card-body {
+            padding: 2.5rem;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #343a40;
+            margin-bottom: 0.5rem;
+        }
+        .form-control {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ced4da;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        .btn {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #004085;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #545b62;
+            border-color: #434a50;
+        }
+        .alert {
+            border-radius: 0.75rem;
+            padding: 1rem 1.5rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+        .invalid-feedback {
+            font-size: 0.875em;
+        }
+        .text-danger.required-star {
+            font-size: 0.9em;
+            vertical-align: super;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <!-- Message d'erreur -->
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${errorMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">Création d'un Nouveau Cours</h4>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/creation/course/save}" method="post" id="courseForm" onsubmit="return validateForm()">
+                            <div class="mb-3">
+                                <label for="titre" class="form-label">Titre du Cours <span class="text-danger required-star">*</span></label>
+                                <input type="text" class="form-control" id="titre" name="titre" 
+                                       th:value="${course.titre}"
+                                       maxlength="100" required
+                                       oninput="validateField(this, 100)">
+                                <div class="invalid-feedback">Le titre est obligatoire et ne doit pas dépasser 100 caractères</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description <span class="text-danger required-star">*</span></label>
+                                <textarea class="form-control" id="description" name="description" 
+                                          rows="3" maxlength="1000" required
+                                          oninput="validateField(this, 1000)" th:text="${course.description}"></textarea>
+                                <small class="text-muted">Maximum 1000 caractères</small>
+                                <div class="invalid-feedback">La description est obligatoire et ne doit pas dépasser 1000 caractères</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="dateInscription" class="form-label">Date d'inscription</label>
+                                <input type="date" class="form-control" id="dateInscription" name="dateInscription"
+                                       th:value="${course.dateInscription}"
+                                       min="2024-01-01">
+                                <div class="invalid-feedback">La date d'inscription doit être valide et future</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="dateFin" class="form-label">Date de fin</label>
+                                <input type="date" class="form-control" id="dateFin" name="dateFin"
+                                       th:value="${course.dateFin}">
+                                <div class="invalid-feedback">La date de fin doit être postérieure à la date d'inscription</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="nbrModules" class="form-label">Nombre de modules</label>
+                                <input type="number" class="form-control" id="nbrModules" name="nbrModules" 
+                                       th:value="${course.nbrModules}"
+                                       min="1" max="20">
+                                <div class="invalid-feedback">Le nombre de modules doit être entre 1 et 20</div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="/enseigant" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Retour
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    Next <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function validateField(input, maxLength) {
+            if (input.value.length > maxLength) {
+                input.value = input.value.substring(0, maxLength);
+            }
+            input.classList.toggle('is-invalid', !input.checkValidity());
+        }
+
+        function validateForm() {
+            const form = document.getElementById('courseForm');
+            const dateInscription = document.getElementById('dateInscription');
+            const dateFin = document.getElementById('dateFin');
+            const nbrModules = document.getElementById('nbrModules');
+
+            // Validation des dates
+            if (dateInscription.value && dateFin.value) {
+                if (new Date(dateFin.value) <= new Date(dateInscription.value)) {
+                    dateFin.classList.add('is-invalid');
+                    return false;
+                }
+            }
+
+            // Validation du nombre de modules
+            if (nbrModules.value) {
+                const modules = parseInt(nbrModules.value);
+                if (modules < 1 || modules > 20) {
+                    nbrModules.classList.add('is-invalid');
+                    return false;
+                }
+            }
+
+            return form.checkValidity();
+        }
+
+        // Validation en temps réel des dates
+        document.getElementById('dateInscription').addEventListener('change', function() {
+            document.getElementById('dateFin').min = this.value;
+        });
+    </script>
+</body>
+</html> 

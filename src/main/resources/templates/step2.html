@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Création de Module</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 900px; /* Augmenter légèrement la largeur du conteneur */
+        }
+        .card {
+            border: none;
+            border-radius: 1rem; /* Bords plus arrondis */
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1); /* Ombre plus douce */
+        }
+        .card-header {
+            background-color: #007bff; /* Couleur primaire de Bootstrap */
+            color: white;
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+            padding: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-align: center;
+        }
+        .card-body {
+            padding: 2.5rem;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #343a40;
+            margin-bottom: 0.5rem;
+        }
+        .form-control {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ced4da;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        .btn {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #004085;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #545b62;
+            border-color: #434a50;
+        }
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        .btn-success:hover {
+            background-color: #218838;
+            border-color: #1e7e34;
+        }
+        .btn-warning {
+            background-color: #ffc107;
+            border-color: #ffc107;
+            color: #212529;
+        }
+        .btn-warning:hover {
+            background-color: #e0a800;
+            border-color: #d39e00;
+        }
+        .btn-info {
+            background-color: #17a2b8;
+            border-color: #17a2b8;
+        }
+        .btn-info:hover {
+            background-color: #138496;
+            border-color: #117a8b;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+        .alert {
+            border-radius: 0.75rem;
+            padding: 1rem 1.5rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+        .invalid-feedback {
+            font-size: 0.875em;
+        }
+        .required-star {
+            font-size: 0.9em;
+            vertical-align: super;
+            color: #dc3545;
+        }
+        .video-preview {
+            max-width: 100%;
+            margin-top: 10px;
+            border-radius: 0.5rem;
+        }
+        .resource-item, .question-item {
+            margin-bottom: 15px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            border-radius: 0.75rem;
+            background-color: #f8f9fa;
+            box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.05);
+        }
+        .question-item h5 {
+            color: #007bff;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        .form-select {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center mb-0">Création de Module</h3>
+                </div>
+                <div class="card-body">
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <form th:action="@{/creation/cours/save}" method="post" enctype="multipart/form-data">
+                        <!-- Informations de base du module -->
+                        <div class="mb-3">
+                            <label for="titre" class="form-label">Titre du module <span class="required-star">*</span></label>
+                            <input type="text" class="form-control" id="titre" name="titre" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="contenu" class="form-label">Contenu du module <span class="required-star">*</span></label>
+                            <textarea class="form-control" id="contenu" name="contenu" rows="5" required></textarea>
+                        </div>
+
+                        <!-- Section des ressources -->
+                        <div class="mb-4 p-3 border rounded bg-light">
+                            <h4 class="mb-3 text-primary"><i class="fas fa-paperclip me-2"></i> Ressources</h4>
+                            
+                            <!-- Upload de vidéos -->
+                            <div class="mb-3">
+                                <label class="form-label">Vidéos (MP4)</label>
+                                <div id="videoContainer">
+                                    <div class="video-upload-item mb-2">
+                                        <input type="file" class="form-control" name="videos" accept="video/mp4" onchange="previewVideo(this)">
+                                        <video class="video-preview" controls style="display: none;"></video>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm mt-2" onclick="addVideoUpload()">
+                                    <i class="fas fa-plus"></i> Ajouter une autre vidéo
+                                </button>
+                            </div>
+
+                            <!-- URLs des ressources -->
+                            <div class="mb-3">
+                                <label class="form-label">URLs des ressources</label>
+                                <div id="urlContainer">
+                                    <div class="url-item mb-2">
+                                        <input type="url" class="form-control" name="ressources" placeholder="https://...">
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm mt-2" onclick="addUrlField()">
+                                    <i class="fas fa-plus"></i> Ajouter une autre URL
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Section du quiz -->
+                        <div class="mb-4 p-3 border rounded bg-light">
+                            <h4 class="mb-3 text-primary"><i class="fas fa-question-circle me-2"></i> Quiz (optionnel)</h4>
+                            <div class="mb-3">
+                                <label for="quizTitre" class="form-label">Titre du quiz</label>
+                                <input type="text" class="form-control" id="quizTitre" name="quizTitre">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="quizDescription" class="form-label">Description du quiz</label>
+                                <textarea class="form-control" id="quizDescription" name="quizDescription" rows="2"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="noteMinimum" class="form-label">Note minimale requise</label>
+                                <input type="number" class="form-control" id="noteMinimum" name="noteMinimum" 
+                                       min="0" max="20" step="0.5" value="10.0">
+                            </div>
+
+                            <div id="questionsContainer">
+                                <!-- Les questions seront ajoutées ici dynamiquement -->
+                            </div>
+
+                            <button type="button" class="btn btn-secondary btn-sm mt-2" onclick="addQuestion()">
+                                <i class="fas fa-plus"></i> Ajouter une question
+                            </button>
+                        </div>
+
+                        <!-- Boutons de soumission -->
+                        <div class="d-grid gap-2 mt-4">
+                            <a th:href="@{/creation/course}" class="btn btn-secondary mb-2">
+                                <i class="fas fa-arrow-left me-2"></i> Modifier les détails du cours
+                            </a>
+                            <button type="submit" name="action" value="save" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i> Enregistrer et ajouter un autre module
+                            </button>
+                            <button type="submit" name="action" value="next" class="btn btn-success">
+                                <i class="fas fa-arrow-right me-2"></i> Terminer et passer à l'évaluation finale
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function previewVideo(input) {
+        const videoPreview = input.nextElementSibling;
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            if (file.type === 'video/mp4') {
+                const url = URL.createObjectURL(file);
+                videoPreview.src = url;
+                videoPreview.style.display = 'block';
+            } else {
+                alert('Veuillez sélectionner un fichier MP4');
+                input.value = '';
+                videoPreview.style.display = 'none';
+            }
+        }
+    }
+
+    function addVideoUpload() {
+        const container = document.getElementById('videoContainer');
+        const newItem = document.createElement('div');
+        newItem.className = 'video-upload-item mb-2';
+        newItem.innerHTML = `
+            <input type="file" class="form-control" name="videos" accept="video/mp4" onchange="previewVideo(this)">
+            <video class="video-preview" controls style="display: none;"></video>
+            <button type="button" class="btn btn-sm btn-outline-danger mt-1" onclick="this.parentElement.remove()"><i class="fas fa-trash-alt"></i> Supprimer</button>
+        `;
+        container.appendChild(newItem);
+    }
+
+    function addUrlField() {
+        const container = document.getElementById('urlContainer');
+        const newItem = document.createElement('div');
+        newItem.className = 'url-item mb-2';
+        newItem.innerHTML = `
+            <input type="url" class="form-control" name="ressources" placeholder="https://...">
+            <button type="button" class="btn btn-sm btn-outline-danger mt-1" onclick="this.parentElement.remove()"><i class="fas fa-trash-alt"></i> Supprimer</button>
+        `;
+        container.appendChild(newItem);
+    }
+
+    function addQuestion() {
+        const container = document.getElementById('questionsContainer');
+        const questionIndex = container.children.length;
+        const newQuestion = document.createElement('div');
+        newQuestion.className = 'question-item mb-4 p-3 border rounded';
+        newQuestion.innerHTML = `
+            <h5>Question ${questionIndex + 1}</h5>
+            <div class="mb-3">
+                <label class="form-label">Question</label>
+                <input type="text" class="form-control" name="questions" required>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-2">
+                    <label class="form-label">Choix A</label>
+                    <input type="text" class="form-control" name="choixA" required>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <label class="form-label">Choix B</label>
+                    <input type="text" class="form-control" name="choixB" required>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <label class="form-label">Choix C</label>
+                    <input type="text" class="form-control" name="choixC" required>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <label class="form-label">Choix D</label>
+                    <input type="text" class="form-control" name="choixD" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Bonne réponse <span class="required-star">*</span></label>
+                <select class="form-select" name="bonneréponses" required>
+                    <option value="">Sélectionnez la bonne réponse</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                </select>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">
+                <i class="fas fa-trash-alt"></i> Supprimer cette question
+            </button>
+        `;
+        container.appendChild(newQuestion);
+    }
+</script>
+</body>
+</html>

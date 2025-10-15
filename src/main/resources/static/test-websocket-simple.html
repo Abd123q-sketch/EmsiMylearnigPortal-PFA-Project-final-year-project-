@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test WebSocket Simple</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.0/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        #log {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            border-radius: 4px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background-color: #0056b3; }
+        button:disabled { background-color: #6c757d; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔧 Test WebSocket Simple</h1>
+        
+        <div id="status" class="status info">
+            Prêt à tester la connexion WebSocket
+        </div>
+        
+        <button id="testBtn" onclick="testWebSocket()">Tester WebSocket</button>
+        <button onclick="clearLog()">Effacer les Logs</button>
+        
+        <h3>Logs de Test :</h3>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        let stompClient = null;
+        
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('log').textContent = '';
+        }
+        
+        function updateStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+        
+        function testWebSocket() {
+            const testBtn = document.getElementById('testBtn');
+            testBtn.disabled = true;
+            
+            log('=== DÉBUT DU TEST WEBSOCKET ===');
+            updateStatus('Test en cours...', 'info');
+            
+            try {
+                log('1. Création de la connexion SockJS...');
+                const socket = new SockJS('/ws');
+                log('✅ SockJS créé avec succès');
+                
+                log('2. Création du client STOMP...');
+                stompClient = Stomp.over(socket);
+                log('✅ Client STOMP créé');
+                
+                // Désactiver les logs STOMP
+                stompClient.debug = null;
+                
+                log('3. Tentative de connexion STOMP...');
+                log('Envoi de la requête CONNECT...');
+                
+                const timeout = setTimeout(() => {
+                    log('❌ TIMEOUT: Pas de réponse après 10 secondes');
+                    updateStatus('Timeout de connexion', 'error');
+                    testBtn.disabled = false;
+                }, 10000);
+                
+                stompClient.connect(
+                    {}, // Headers
+                    function(frame) { // Success
+                        clearTimeout(timeout);
+                        log('✅ CONNEXION RÉUSSIE!');
+                        log('Frame reçu: ' + JSON.stringify(frame));
+                        updateStatus('Connexion réussie!', 'success');
+                        
+                        // Test d'envoi de message
+                        log('4. Test d\'envoi de message...');
+                        stompClient.send("/app/test", {}, JSON.stringify({
+                            message: "Test simple",
+                            timestamp: new Date().toISOString()
+                        }));
+                        log('✅ Message envoyé');
+                        
+                        // Déconnexion après test
+                        setTimeout(() => {
+                            stompClient.disconnect(() => {
+                                log('✅ Déconnexion effectuée');
+                                updateStatus('Test terminé avec succès', 'success');
+                            });
+                        }, 2000);
+                        
+                        testBtn.disabled = false;
+                    },
+                    function(error) { // Error
+                        clearTimeout(timeout);
+                        log('❌ ERREUR DE CONNEXION');
+                        log('Erreur: ' + JSON.stringify(error, null, 2));
+                        updateStatus('Erreur de connexion', 'error');
+                        testBtn.disabled = false;
+                    }
+                );
+                
+                log('✅ Requête CONNECT envoyée');
+                
+            } catch (error) {
+                log('❌ ERREUR LORS DE LA CRÉATION: ' + error.message);
+                updateStatus('Erreur de création', 'error');
+                testBtn.disabled = false;
+            }
+        }
+        
+        // Auto-test au chargement
+        window.onload = function() {
+            log('Page chargée - Prêt pour le test');
+            log('Assurez-vous que l\'application Spring Boot est démarrée sur le port 8080');
+        };
+    </script>
+</body>
+</html> 

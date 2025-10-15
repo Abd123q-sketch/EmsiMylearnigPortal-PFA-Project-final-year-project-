@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Liste des Étudiants</title>
+</head>
+<body>
+<h1>Liste des Étudiants et leur Groupe</h1>
+<table border="1">
+  <tr>
+    <th>Nom</th>
+    <th>Prénom</th>
+    <th>Matricule</th>
+    <th>Groupe</th>
+  </tr>
+  <tr th:each="etudiant : ${etudiants}">
+    <td th:text="${etudiant.nom}"></td>
+    <td th:text="${etudiant.prenom}"></td>
+    <td th:text="${etudiant.matricule}"></td>
+    <td th:text="${etudiant.groupe != null ? etudiant.groupe.nom : 'Aucun'}"></td>
+  </tr>
+</table>
+</body>
+</html>

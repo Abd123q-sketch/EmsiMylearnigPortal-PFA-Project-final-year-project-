@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Filtrage Enseignants par Groupe</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .result { margin: 10px 0; padding: 10px; background: #f5f5f5; border-radius: 3px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .student-info { background: #e2e3e5; padding: 10px; border-radius: 3px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Filtrage Enseignants par Groupe</h1>
+    
+    <div class="test-section">
+        <h3>Données de Test</h3>
+        <div class="info">
+            <strong>Structure des données :</strong>
+            <ul>
+                <li><strong>Groupe IIR10 (ID: 1)</strong> : John Doe, Jane Smith → Enseignants : John Smith, Mary Johnson</li>
+                <li><strong>Groupe IIR11 (ID: 2)</strong> : Bob Johnson, Alice Williams → Enseignants : John Smith, James Williams</li>
+                <li><strong>Groupe IIR12 (ID: 3)</strong> : Charlie Brown → Enseignants : Mary Johnson, James Williams</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 1: Tous les enseignants (Admin)</h3>
+        <button onclick="testAllEnseignants()">Tester /api/users/enseignant</button>
+        <div id="result-all" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 2: Enseignants pour John Doe (ID: 1, Groupe IIR10)</h3>
+        <div class="student-info">
+            <strong>Étudiant :</strong> John Doe (ID: 1)<br>
+            <strong>Groupe :</strong> IIR10<br>
+            <strong>Enseignants attendus :</strong> John Smith, Mary Johnson
+        </div>
+        <button onclick="testFilteredEnseignants(1)">Tester /api/users/enseignant?etudiantId=1</button>
+        <div id="result-1" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 3: Enseignants pour Bob Johnson (ID: 3, Groupe IIR11)</h3>
+        <div class="student-info">
+            <strong>Étudiant :</strong> Bob Johnson (ID: 3)<br>
+            <strong>Groupe :</strong> IIR11<br>
+            <strong>Enseignants attendus :</strong> John Smith, James Williams
+        </div>
+        <button onclick="testFilteredEnseignants(3)">Tester /api/users/enseignant?etudiantId=3</button>
+        <div id="result-3" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test 4: Enseignants pour Charlie Brown (ID: 5, Groupe IIR12)</h3>
+        <div class="student-info">
+            <strong>Étudiant :</strong> Charlie Brown (ID: 5)<br>
+            <strong>Groupe :</strong> IIR12<br>
+            <strong>Enseignants attendus :</strong> Mary Johnson, James Williams
+        </div>
+        <button onclick="testFilteredEnseignants(5)">Tester /api/users/enseignant?etudiantId=5</button>
+        <div id="result-5" class="result"></div>
+    </div>
+
+    <script>
+        async function testAllEnseignants() {
+            const resultDiv = document.getElementById('result-all');
+            resultDiv.innerHTML = '🔄 Test en cours...';
+            
+            try {
+                const response = await fetch('/api/users/enseignant');
+                const enseignants = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        ✅ Succès! ${enseignants.length} enseignants trouvés:<br>
+                        ${enseignants.map(e => `- ${e.nom} ${e.prenom} (ID: ${e.id})`).join('<br>')}
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+            }
+        }
+        
+        async function testFilteredEnseignants(etudiantId) {
+            const resultDiv = document.getElementById(`result-${etudiantId}`);
+            resultDiv.innerHTML = '🔄 Test en cours...';
+            
+            try {
+                const response = await fetch(`/api/users/enseignant?etudiantId=${etudiantId}`);
+                const enseignants = await response.json();
+                
+                if (enseignants.length === 0) {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            ⚠️ Aucun enseignant trouvé pour l'étudiant ID ${etudiantId}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            ✅ Succès! ${enseignants.length} enseignant(s) trouvé(s) pour l'étudiant ID ${etudiantId}:<br>
+                            ${enseignants.map(e => `- ${e.nom} ${e.prenom} (ID: ${e.id})`).join('<br>')}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+            }
+        }
+        
+        // Test automatique au chargement
+        window.addEventListener('load', () => {
+            console.log('🚀 Tests de filtrage des enseignants chargés');
+            console.log('📊 Vérifiez la console pour les logs de debug');
+        });
+    </script>
+</body>
+</html> 

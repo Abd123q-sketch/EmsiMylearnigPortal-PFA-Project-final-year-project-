@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Soumissions Évaluation Finale</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="container mt-5">
+    <h2 class="mb-4">Soumissions pour l'évaluation finale du cours : <span th:text="${cours.titre}"></span></h2>
+    <div class="mb-3">
+        <strong>Évaluation :</strong> <span th:text="${evaluation.titre}"></span><br/>
+        <strong>Description :</strong> <span th:text="${evaluation.description}"></span>
+    </div>
+    <table class="table table-bordered table-hover">
+        <thead class="table-success">
+            <tr>
+                <th>Étudiant</th>
+                <th>Date de soumission</th>
+                <th>Fichier</th>
+            </tr>
+        </thead>
+        <tbody>
+        <tr th:each="soumission : ${soumissions}">
+            <td th:text="${soumission.etudiant.nom} + ' ' + ${soumission.etudiant.prenom}"></td>
+            <td th:text="${#temporals.format(soumission.dateSoumission, 'dd/MM/yyyy HH:mm')}"></td>
+            <td>
+                <a th:href="@{${soumission.lienFichier}}" target="_blank" class="btn btn-success btn-sm">
+                    <i class="fas fa-download"></i> Télécharger
+                </a>
+            </td>
+        </tr>
+        <tr th:if="${soumissions.size()} == 0">
+            <td colspan="3" class="text-center text-muted">Aucune soumission pour cette évaluation finale.</td>
+        </tr>
+        </tbody>
+    </table>
+    <a th:href="@{/enseigant/cours}" class="btn btn-secondary mt-3"><i class="fas fa-arrow-left"></i> Retour à mes cours</a>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js"></script>
+</body>
+</html> 

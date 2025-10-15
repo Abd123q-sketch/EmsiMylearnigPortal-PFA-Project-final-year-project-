@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modules de l'étudiant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            padding: 2rem 0;
+        }
+        
+        .content-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+        
+        .header-section {
+            background: linear-gradient(135deg, #146c43 0%, #198754 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+        
+        .student-info {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .student-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #146c43;
+            margin-bottom: 0.5rem;
+        }
+        
+        .student-details {
+            color: #6c757d;
+            font-size: 1rem;
+        }
+        
+        .table-container {
+            padding: 2rem;
+        }
+        
+        .table-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #146c43;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .modules-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e9ecef;
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            background: linear-gradient(135deg, #146c43 0%, #198754 100%);
+            color: white;
+            font-weight: 600;
+            text-align: center;
+            padding: 1rem;
+            border: none;
+            font-size: 1rem;
+        }
+        
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+        
+        .table tbody tr:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table tbody td {
+            padding: 1rem;
+            text-align: center;
+            vertical-align: middle;
+            border: none;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .module-title {
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: left;
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-valide {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        
+        .status-invalide {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+            color: white;
+        }
+        
+        .status-attente {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            color: white;
+        }
+        
+        .note-display {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: inline-block;
+            min-width: 80px;
+        }
+        
+        .note-bonne {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        
+        .note-moyenne {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            color: white;
+        }
+        
+        .note-faible {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+            color: white;
+        }
+        
+        .note-null {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+        
+        .back-button:hover {
+            background: linear-gradient(135deg, #5a6268 0%, #343a40 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+        
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 2rem;
+            }
+            
+            .table-container {
+                padding: 1rem;
+            }
+            
+            .table thead th,
+            .table tbody td {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.9rem;
+            }
+            
+            .module-title {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div th:fragment="main">
+        <div class="table-container">
+            <div class="table-title">
+                <i class="fas fa-cube"></i>
+                <span>Modules de l'étudiant&nbsp;:&nbsp;</span>
+                <span class="fw-bold" th:text="${etudiant.nom + ' ' + etudiant.prenom}">Nom Prénom</span>
+                <span class="text-muted ms-3"><i class="fa fa-id-card me-1"></i> <span th:text="${etudiant.matricule}">Matricule</span></span>
+                <span th:if="${etudiant.groupe != null}" class="ms-3"><i class="fa fa-users me-1"></i> <span th:text="${etudiant.groupe.groupe}">Groupe</span></span>
+            </div>
+            <button class="btn btn-secondary mb-3" th:onclick="|loadEtudiants(${cours.id})|"><i class="fa fa-arrow-left me-2"></i>Retour à la liste des étudiants</button>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th><i class="fa fa-cube me-2"></i> Titre du Module</th>
+                            <th><i class="fa fa-check-circle me-2"></i> État</th>
+                            <th><i class="fa fa-star me-2"></i> Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${progressions == null or #lists.isEmpty(progressions)}">
+                            <td colspan="3" class="table-empty">
+                                <i class="fa fa-inbox fa-2x mb-2"></i><br/>
+                                Aucun module trouvé<br/>
+                                <span class="small">Cet étudiant n'a pas encore de progression enregistrée pour ce cours.</span>
+                            </td>
+                        </tr>
+                        <tr th:each="progression : ${progressions}">
+                            <td>
+                                <i class="fa fa-cube text-primary me-2"></i>
+                                <span th:text="${progression.module.titre}">Titre du module</span>
+                            </td>
+                            <td>
+                                <span th:if="${progression.etat.name() == 'VALIDE'}" class="badge bg-success"><i class="fa fa-check me-1"></i> VALIDÉ</span>
+                                <span th:if="${progression.etat.name() == 'INVALIDE'}" class="badge bg-danger"><i class="fa fa-times me-1"></i> NON VALIDÉ</span>
+                                <span th:if="${progression.etat.name() == 'EN_ATTENTE'}" class="badge bg-warning text-dark"><i class="fa fa-clock me-1"></i> EN ATTENTE</span>
+                            </td>
+                            <td>
+                                <span th:if="${progression.noteModule != null}" class="badge bg-success" th:text="${#numbers.formatDecimal(progression.noteModule, 1, 2) + '/100'}">100,00/100</span>
+                                <span th:if="${progression.noteModule == null}" class="badge bg-secondary">-</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 
